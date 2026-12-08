@@ -7,6 +7,8 @@ class _Kampus {
   final String jenis;
   final String akreditasi;
   final String ukt;
+  final String inisial;
+  final Color warnaLogo;
 
   const _Kampus({
     required this.nama,
@@ -14,6 +16,8 @@ class _Kampus {
     required this.jenis,
     required this.akreditasi,
     required this.ukt,
+    required this.inisial,
+    required this.warnaLogo,
   });
 }
 
@@ -35,6 +39,8 @@ class _CampusScreenState extends State<CampusScreen> {
       jenis: 'Negeri',
       akreditasi: 'Akreditasi A',
       ukt: 'UKT mulai Rp500.000/semester',
+      inisial: 'UI',
+      warnaLogo: Color(0xFFF2B705),
     ),
     _Kampus(
       nama: 'Universitas Gadjah Mada',
@@ -42,6 +48,8 @@ class _CampusScreenState extends State<CampusScreen> {
       jenis: 'Negeri',
       akreditasi: 'Akreditasi A',
       ukt: 'UKT mulai Rp500.000/semester',
+      inisial: 'UGM',
+      warnaLogo: Color(0xFFA67C37),
     ),
     _Kampus(
       nama: 'Institut Teknologi Bandung',
@@ -49,6 +57,8 @@ class _CampusScreenState extends State<CampusScreen> {
       jenis: 'Negeri',
       akreditasi: 'Akreditasi A',
       ukt: 'UKT mulai Rp500.000/semester',
+      inisial: 'ITB',
+      warnaLogo: Color(0xFF1E5AA8),
     ),
     _Kampus(
       nama: 'Universitas Padjadjaran',
@@ -56,6 +66,8 @@ class _CampusScreenState extends State<CampusScreen> {
       jenis: 'Negeri',
       akreditasi: 'Akreditasi A',
       ukt: 'UKT mulai Rp500.000/semester',
+      inisial: 'UNPAD',
+      warnaLogo: Color(0xFF2E7D32),
     ),
     _Kampus(
       nama: 'Universitas Brawijaya',
@@ -63,6 +75,8 @@ class _CampusScreenState extends State<CampusScreen> {
       jenis: 'Negeri',
       akreditasi: 'Akreditasi A',
       ukt: 'UKT mulai Rp500.000/semester',
+      inisial: 'UB',
+      warnaLogo: Color(0xFF1565C0),
     ),
     _Kampus(
       nama: 'Universitas Negeri Jakarta',
@@ -70,6 +84,8 @@ class _CampusScreenState extends State<CampusScreen> {
       jenis: 'Negeri',
       akreditasi: 'Akreditasi A',
       ukt: 'UKT mulai Rp500.000/semester',
+      inisial: 'UNJ',
+      warnaLogo: Color(0xFF00897B),
     ),
   ];
 
@@ -96,6 +112,26 @@ class _CampusScreenState extends State<CampusScreen> {
     }).toList();
   }
 
+  Widget _infoRow(IconData icon, Color iconColor, String teks,
+      {FontWeight? fontWeight, Color? textColor}) {
+    return Row(
+      children: [
+        Icon(icon, size: 14, color: iconColor),
+        const SizedBox(width: 4),
+        Expanded(
+          child: Text(
+            teks,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: fontWeight ?? FontWeight.normal,
+              color: textColor ?? Colors.grey.shade600,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _kampusCard(_Kampus kampus) {
     return Container(
       width: double.infinity,
@@ -104,11 +140,30 @@ class _CampusScreenState extends State<CampusScreen> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: Colors.grey.shade200),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.school, color: primaryColor, size: 32),
+          // Badge logo lingkaran
+          CircleAvatar(
+            radius: 28,
+            backgroundColor: kampus.warnaLogo,
+            child: Text(
+              kampus.inisial,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+            ),
+          ),
 
           const SizedBox(width: 14),
 
@@ -116,6 +171,7 @@ class _CampusScreenState extends State<CampusScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // Nama + badge jenis
                 Row(
                   children: [
                     Expanded(
@@ -149,26 +205,33 @@ class _CampusScreenState extends State<CampusScreen> {
                   ],
                 ),
 
-                const SizedBox(height: 4),
-
-                Text(
-                  '${kampus.kota} • ${kampus.akreditasi}',
-                  style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
-                ),
-
                 const SizedBox(height: 6),
 
-                Text(
+                // Lokasi
+                _infoRow(Icons.location_on, primaryColor, kampus.kota),
+
+                const SizedBox(height: 4),
+
+                // Akreditasi
+                _infoRow(Icons.star, Colors.orange, kampus.akreditasi),
+
+                const SizedBox(height: 4),
+
+                // UKT
+                _infoRow(
+                  Icons.account_balance_wallet,
+                  primaryColor,
                   kampus.ukt,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: primaryColor,
-                  ),
+                  fontWeight: FontWeight.w600,
+                  textColor: primaryColor,
                 ),
               ],
             ),
           ),
+
+          const SizedBox(width: 8),
+
+          Icon(Icons.chevron_right, color: primaryColor, size: 24),
         ],
       ),
     );
@@ -218,21 +281,6 @@ class _CampusScreenState extends State<CampusScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Judul halaman
-                const Text(
-                  'Kampus yang Sesuai Untukmu',
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                ),
-
-                const SizedBox(height: 8),
-
-                Text(
-                  'Berikut kampus negeri yang dapat menjadi pilihan berdasarkan hasil analisismu.',
-                  style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
-                ),
-
-                const SizedBox(height: 16),
-
                 // Pencarian
                 TextField(
                   onChanged: (value) {
@@ -241,7 +289,7 @@ class _CampusScreenState extends State<CampusScreen> {
                     });
                   },
                   decoration: InputDecoration(
-                    hintText: 'Cari kampus atau kota...',
+                    hintText: 'Cari kampus...',
                     prefixIcon: const Icon(Icons.search),
                     filled: true,
                     fillColor: Colors.white,
@@ -300,7 +348,61 @@ class _CampusScreenState extends State<CampusScreen> {
                     ),
                   ),
 
-                const SizedBox(height: 15),
+                const SizedBox(height: 20),
+
+                // Footer
+                Center(
+                  child: Column(
+                    children: [
+                      Text(
+                        'Wujudkan Masa Depan Terbaikmu',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Colors.grey.shade700,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text.rich(
+                        TextSpan(
+                          children: [
+                            const TextSpan(
+                              text: 'Bersama ',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: Colors.black87,
+                              ),
+                            ),
+                            TextSpan(
+                              text: 'NEXTSTEP',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                                color: primaryColor,
+                              ),
+                            ),
+                          ],
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 16),
+
+                // Gambar gedung kampus
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: Image.asset(
+                    'assets/images/campus_building.png',
+                    width: double.infinity,
+                    height: 180,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+
+                const SizedBox(height: 8),
               ],
             ),
           ),

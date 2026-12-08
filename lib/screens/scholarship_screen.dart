@@ -8,6 +8,8 @@ class _Beasiswa {
   final String jenjang;
   final String periode;
   final String? catatan;
+  final String inisial;
+  final Color warnaLogo;
 
   const _Beasiswa({
     required this.nama,
@@ -16,6 +18,8 @@ class _Beasiswa {
     required this.jenjang,
     required this.periode,
     this.catatan,
+    required this.inisial,
+    required this.warnaLogo,
   });
 }
 
@@ -38,6 +42,8 @@ class _ScholarshipScreenState extends State<ScholarshipScreen> {
       penyedia: 'Pemerintah',
       jenjang: 'S1',
       periode: 'Pendaftaran mengikuti jadwal SNPMB',
+      inisial: 'KIP',
+      warnaLogo: Color(0xFF3157C8),
     ),
     _Beasiswa(
       nama: 'Beasiswa Unggulan Kemendikbud',
@@ -46,6 +52,8 @@ class _ScholarshipScreenState extends State<ScholarshipScreen> {
       penyedia: 'Kemendikbud',
       jenjang: 'S1',
       periode: 'Umumnya dibuka awal tahun',
+      inisial: 'BU',
+      warnaLogo: Color(0xFF1E5AA8),
     ),
     _Beasiswa(
       nama: 'Beasiswa LPDP',
@@ -55,6 +63,8 @@ class _ScholarshipScreenState extends State<ScholarshipScreen> {
       jenjang: 'S2/S3',
       periode: 'Beberapa gelombang per tahun',
       catatan: 'Umumnya untuk S2/S3',
+      inisial: 'LPDP',
+      warnaLogo: Color(0xFFF59E0B),
     ),
     _Beasiswa(
       nama: 'Beasiswa Bank Indonesia',
@@ -63,6 +73,8 @@ class _ScholarshipScreenState extends State<ScholarshipScreen> {
       penyedia: 'Bank Indonesia',
       jenjang: 'S1',
       periode: 'Dibuka tiap tahun ajaran baru',
+      inisial: 'BI',
+      warnaLogo: Color(0xFF1565C0),
     ),
     _Beasiswa(
       nama: 'Beasiswa Djarum',
@@ -71,6 +83,8 @@ class _ScholarshipScreenState extends State<ScholarshipScreen> {
       penyedia: 'Djarum Foundation',
       jenjang: 'S1',
       periode: 'Dibuka tiap tahun',
+      inisial: 'DJ',
+      warnaLogo: Color(0xFFC62828),
     ),
   ];
 
@@ -92,6 +106,11 @@ class _ScholarshipScreenState extends State<ScholarshipScreen> {
   }
 
   Widget _beasiswaCard(_Beasiswa beasiswa) {
+    // Warna badge jenjang: S1 biru, S2/S3 ungu.
+    final warnaJenjang = beasiswa.jenjang == 'S2/S3'
+        ? const Color(0xFF7C3AED)
+        : const Color(0xFF3157C8);
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -99,106 +118,142 @@ class _ScholarshipScreenState extends State<ScholarshipScreen> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: Colors.grey.shade200),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
-      child: Row(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.workspace_premium, color: primaryColor, size: 32),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Badge logo lingkaran dengan inisial.
+              CircleAvatar(
+                radius: 28,
+                backgroundColor: beasiswa.warnaLogo,
+                child: Text(
+                  beasiswa.inisial,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
 
-          const SizedBox(width: 14),
+              const SizedBox(width: 14),
 
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Text(
-                        beasiswa.nama,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            beasiswa.nama,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                         ),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: warnaJenjang,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            beasiswa.jenjang,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 4),
+
+                    Text(
+                      beasiswa.penyedia,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey.shade600,
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFE8EDFB),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        beasiswa.jenjang,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: primaryColor,
-                        ),
+
+                    const SizedBox(height: 6),
+
+                    Text(
+                      beasiswa.deskripsi,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey.shade600,
+                        height: 1.5,
                       ),
                     ),
                   ],
                 ),
+              ),
 
-                const SizedBox(height: 4),
+              const SizedBox(width: 4),
 
-                Text(
-                  beasiswa.penyedia,
-                  style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
-                ),
+              Icon(Icons.chevron_right, color: primaryColor),
+            ],
+          ),
 
-                const SizedBox(height: 6),
+          const SizedBox(height: 12),
 
-                Text(
-                  beasiswa.deskripsi,
+          Divider(height: 1, thickness: 1, color: Colors.grey.shade200),
+
+          const SizedBox(height: 12),
+
+          // Baris periode pendaftaran, selebar kartu.
+          Row(
+            children: [
+              Icon(
+                Icons.calendar_today_outlined,
+                size: 14,
+                color: primaryColor,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  beasiswa.periode,
                   style: TextStyle(
                     fontSize: 12,
-                    color: Colors.grey.shade600,
-                    height: 1.5,
+                    fontWeight: FontWeight.w600,
+                    color: primaryColor,
                   ),
                 ),
-
-                const SizedBox(height: 8),
-
-                Row(
-                  children: [
-                    Icon(
-                      Icons.calendar_today_outlined,
-                      size: 14,
-                      color: primaryColor,
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        beasiswa.periode,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: primaryColor,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-
-                if (beasiswa.catatan != null) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    beasiswa.catatan!,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontStyle: FontStyle.italic,
-                      color: Colors.grey.shade600,
-                    ),
-                  ),
-                ],
-              ],
-            ),
+              ),
+            ],
           ),
+
+          if (beasiswa.catatan != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              beasiswa.catatan!,
+              style: TextStyle(
+                fontSize: 12,
+                fontStyle: FontStyle.italic,
+                color: Colors.grey.shade600,
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -228,6 +283,59 @@ class _ScholarshipScreenState extends State<ScholarshipScreen> {
     );
   }
 
+  // Kartu banner ajakan di bawah daftar beasiswa.
+  Widget _bannerCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        gradient: const LinearGradient(
+          colors: [Color(0xFFE8EDFB), Color(0xFFDCE6FB)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Raih Masa Depanmu dengan Beasiswa!',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF1E3A8A),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Wujudkan mimpi pendidikanmu bersama NEXTSTEP',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.grey.shade600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Image.asset(
+              'assets/images/banner_student.png',
+              width: 130,
+              height: 110,
+              fit: BoxFit.cover,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final beasiswaTampil = _beasiswaTampil;
@@ -248,21 +356,6 @@ class _ScholarshipScreenState extends State<ScholarshipScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Judul halaman
-                const Text(
-                  'Beasiswa yang Bisa Kamu Coba',
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                ),
-
-                const SizedBox(height: 8),
-
-                Text(
-                  'Berikut beasiswa yang dapat membantu biaya pendidikanmu berdasarkan kondisimu.',
-                  style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
-                ),
-
-                const SizedBox(height: 16),
-
                 // Pencarian
                 TextField(
                   onChanged: (value) {
@@ -271,7 +364,7 @@ class _ScholarshipScreenState extends State<ScholarshipScreen> {
                     });
                   },
                   decoration: InputDecoration(
-                    hintText: 'Cari beasiswa atau penyedia...',
+                    hintText: 'Cari beasiswa...',
                     prefixIcon: const Icon(Icons.search),
                     filled: true,
                     fillColor: Colors.white,
@@ -329,6 +422,11 @@ class _ScholarshipScreenState extends State<ScholarshipScreen> {
                       child: _beasiswaCard(beasiswa),
                     ),
                   ),
+
+                const SizedBox(height: 15),
+
+                // Banner ajakan di bawah daftar
+                _bannerCard(),
 
                 const SizedBox(height: 15),
               ],

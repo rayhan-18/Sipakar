@@ -4,7 +4,6 @@ import '../widgets/centered_content.dart';
 import '../widgets/page_transition.dart';
 import 'campus_screen.dart';
 import 'dashboard_screen.dart';
-import 'scholarship_screen.dart';
 
 // Data contoh untuk tampilan, dipakai saat membuka Hasil Analisis dari dashboard.
 const sampleStudentInput = StudentInput(
@@ -82,64 +81,92 @@ class ResultScreen extends StatelessWidget {
     return alasan.take(3).toList();
   }
 
-  Widget _persenBar(String label, double persen, String persenTeks, Color warna) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  // Satu baris persen: ikon di kotak biru muda, label + persen, lalu bar animasi.
+  Widget _persenRow(
+    String label,
+    IconData icon,
+    double persen,
+    String persenTeks,
+    Color warna, {
+    bool highlight = false,
+  }) {
+    final isi = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: const Color(0xFFEAF0FF),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(icon, color: primaryColor, size: 22),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                label,
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    label,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text(
+                    persenTeks,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
               ),
-              Text(
-                persenTeks,
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: warna,
-                ),
+              const SizedBox(height: 8),
+              TweenAnimationBuilder<double>(
+                tween: Tween<double>(begin: 0, end: persen / 100),
+                duration: const Duration(milliseconds: 900),
+                builder: (context, value, child) {
+                  return Container(
+                    height: 12,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: Colors.grey.shade200,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: FractionallySizedBox(
+                      alignment: Alignment.centerLeft,
+                      widthFactor: value,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: warna,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                      ),
+                    ),
+                  );
+                },
               ),
             ],
           ),
+        ),
+      ],
+    );
 
-          const SizedBox(height: 12),
+    if (!highlight) return isi;
 
-          TweenAnimationBuilder<double>(
-            tween: Tween<double>(begin: 0, end: persen / 100),
-            duration: const Duration(milliseconds: 900),
-            builder: (context, value, child) {
-              return Container(
-                height: 12,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade200,
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: FractionallySizedBox(
-                  alignment: Alignment.centerLeft,
-                  widthFactor: value,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: warna,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                  ),
-                ),
-              );
-            },
-          ),
-        ],
+    // Baris rekomendasi utama diberi highlight hijau muda.
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFE8F5EE),
+        borderRadius: BorderRadius.circular(12),
       ),
+      child: isi,
     );
   }
 
@@ -166,13 +193,11 @@ class ResultScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: backgroundColor,
-
       appBar: AppBar(
         title: const Text('Hasil Analisis'),
         backgroundColor: primaryColor,
         foregroundColor: Colors.white,
       ),
-
       body: SafeArea(
         child: CenteredContent(
           child: SingleChildScrollView(
@@ -180,311 +205,328 @@ class ResultScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Judul halaman
-                Text(
-                  'Hasil Analisis untuk ${input.nama}',
-                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                ),
-
-              const SizedBox(height: 8),
-
-              Text(
-                'Berikut persentase kecocokan tiap pilihan masa depan berdasarkan data yang kamu isi.',
-                style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
-              ),
-
-              const SizedBox(height: 20),
-
-              // Kartu rekomendasi utama
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(22),
-                decoration: BoxDecoration(
-                  color: primaryColor,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Icon(
-                      Icons.auto_awesome,
-                      color: Colors.white,
-                      size: 35,
+                // Kartu rekomendasi utama
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(22),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF3157C8), Color(0xFF2748A5)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
                     ),
-
-                    const SizedBox(height: 15),
-
-                    const Text(
-                      'Rekomendasi Utama',
-                      style: TextStyle(fontSize: 13, color: Colors.white),
-                    ),
-
-                    const SizedBox(height: 6),
-
-                    const Text(
-                      'Kuliah Sambil Kerja',
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.emoji_events,
+                        color: Colors.amber,
+                        size: 80,
                       ),
-                    ),
-
-                    const SizedBox(height: 6),
-
-                    const Text(
-                      '41,33% kecocokan',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                    ),
-
-                    const SizedBox(height: 10),
-
-                    const Text(
-                      'Berdasarkan datamu, kuliah sambil kerja menjadi pilihan yang paling sesuai saat ini.',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: Colors.white,
-                        height: 1.5,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 24),
-
-              // Kartu alasan rekomendasi
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Colors.grey.shade200),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Kenapa rekomendasi ini?',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    ..._alasanRekomendasi().map(
-                      (alasan) => Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: Row(
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(
-                              Icons.check_circle,
-                              size: 18,
-                              color: primaryColor,
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                alasan,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  color: Colors.grey.shade700,
-                                  height: 1.5,
+                            Row(
+                              children: const [
+                                Icon(
+                                  Icons.star,
+                                  color: Colors.white,
+                                  size: 14,
                                 ),
+                                SizedBox(width: 4),
+                                Text(
+                                  'Rekomendasi Utama',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            const Text(
+                              'Kuliah Sambil Kerja',
+                              style: TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            const Text(
+                              '41,33% kecocokan',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
                               ),
                             ),
                           ],
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 24),
-
-              // Rincian persentase
-              const Text(
-                'Rincian Persentase',
-                style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
-              ),
-
-              const SizedBox(height: 15),
-
-              _persenBar('Kuliah', 36.50, '36,50%', kuliahColor),
-
-              const SizedBox(height: 12),
-
-              _persenBar('Bekerja', 22.17, '22,17%', bekerjaColor),
-
-              const SizedBox(height: 12),
-
-              _persenBar('Kuliah Sambil Kerja', 41.33, '41,33%', sambilKerjaColor),
-
-              const SizedBox(height: 24),
-
-              // Data yang dianalisis
-              const Text(
-                'Data yang Dianalisis',
-                style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
-              ),
-
-              const SizedBox(height: 15),
-
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Colors.grey.shade200),
-                ),
-                child: Column(
-                  children: [
-                    _dataRow(
-                      'Penghasilan orang tua',
-                      _formatRupiah(input.totalPenghasilanOrtu),
-                    ),
-                    _dataRow(
-                      'Nilai raport',
-                      '${input.nilaiRaport.toStringAsFixed(0)} / 100',
-                    ),
-                    _dataRow(
-                      'Jumlah tanggungan',
-                      '${input.jumlahTanggungan} anak',
-                    ),
-                    _dataRow(
-                      'Minat melanjutkan pendidikan',
-                      '${input.minat.round()} / 100',
-                    ),
-                    _dataRow(
-                      'Kesediaan kuliah di luar kota',
-                      '${input.kesediaanLuarKota.round()} / 100',
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
-              Text(
-                'Persentase di atas masih contoh dan akan diganti dengan hasil hitungan Fuzzy Sugeno setelah mesin hitung selesai dibuat.',
-                style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
-              ),
-
-              const SizedBox(height: 24),
-
-              // Tombol rekomendasi kampus
-              SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: ElevatedButton(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      slideRoute(const CampusScreen()),
-                    );
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: primaryColor,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: const Text(
-                    'Lihat Rekomendasi Kampus',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    ],
                   ),
                 ),
-              ),
 
-              const SizedBox(height: 12),
+                const SizedBox(height: 16),
 
-              // Tombol rekomendasi beasiswa
-              SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: OutlinedButton(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      slideRoute(const ScholarshipScreen()),
-                    );
-                  },
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: primaryColor,
-                    side: BorderSide(color: primaryColor),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
+                // Kartu rincian persentase (satu kartu, tiga baris)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: Colors.grey.shade200),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.04),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
                   ),
-                  child: const Text(
-                    'Lihat Rekomendasi Beasiswa',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 12),
-
-              // Tombol ubah data (kembali ke layar input)
-              SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: OutlinedButton(
-                  onPressed: () {
-                    Navigator.pop(context);
-                  },
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: primaryColor,
-                    side: BorderSide(color: primaryColor, width: 1.5),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: const Text(
-                    'UBAH DATA',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  child: Column(
+                    children: [
+                      _persenRow(
+                        'Kuliah',
+                        Icons.school,
+                        36.50,
+                        '36,50%',
+                        kuliahColor,
+                      ),
+                      const SizedBox(height: 16),
+                      _persenRow(
+                        'Bekerja',
+                        Icons.work_outline,
+                        22.17,
+                        '22,17%',
+                        bekerjaColor,
+                      ),
+                      const SizedBox(height: 16),
+                      _persenRow(
+                        'Kuliah Sambil Kerja',
+                        Icons.school,
+                        41.33,
+                        '41,33%',
+                        sambilKerjaColor,
+                        highlight: true,
+                      ),
+                    ],
                   ),
                 ),
-              ),
 
-              const SizedBox(height: 12),
+                const SizedBox(height: 16),
 
-              // Tombol kembali ke dashboard
-              SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: TextButton(
-                  onPressed: () {
-                    Navigator.pushAndRemoveUntil(
-                      context,
-                      slideRoute(const DashboardScreen()),
-                      (route) => false,
-                    );
-                  },
-                  child: Text(
-                    'Kembali ke Dashboard',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: primaryColor,
+                // Kartu alasan rekomendasi
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: Colors.grey.shade200),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.04),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: const [
+                          Icon(
+                            Icons.lightbulb_outline,
+                            color: Colors.amber,
+                            size: 22,
+                          ),
+                          SizedBox(width: 8),
+                          Text(
+                            'Kenapa rekomendasi ini?',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      ..._alasanRekomendasi().map(
+                        (alasan) => Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Icon(
+                                Icons.check_circle,
+                                size: 18,
+                                color: Color(0xFF059669),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  alasan,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: Colors.grey.shade700,
+                                    height: 1.5,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 16),
+
+                // Kartu ringkasan data
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: Colors.grey.shade200),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.04),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Ringkasan Data',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      _dataRow('Nama', input.nama),
+                      _dataRow(
+                        'Nilai Raport',
+                        '${input.nilaiRaport.toStringAsFixed(0)} / 100',
+                      ),
+                      _dataRow(
+                        'Penghasilan',
+                        _formatRupiah(input.totalPenghasilanOrtu),
+                      ),
+                      _dataRow(
+                        'Tanggungan',
+                        '${input.jumlahTanggungan} anak',
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+
+                // Tombol berdampingan: ubah data dan lihat kampus
+                SizedBox(
+                  height: 52,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () {
+                            Navigator.pop(context);
+                          },
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: primaryColor,
+                            side: BorderSide(color: primaryColor, width: 1.5),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: const Text(
+                            'UBAH DATA',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              slideRoute(const CampusScreen()),
+                            );
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: primaryColor,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: const Text(
+                            'LIHAT KAMPUS',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 12),
+
+                // Tombol kembali ke dashboard
+                SizedBox(
+                  width: double.infinity,
+                  height: 52,
+                  child: TextButton(
+                    onPressed: () {
+                      Navigator.pushAndRemoveUntil(
+                        context,
+                        slideRoute(const DashboardScreen()),
+                        (route) => false,
+                      );
+                    },
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.arrow_back, color: primaryColor, size: 20),
+                        const SizedBox(width: 6),
+                        Text(
+                          'Kembali ke Dashboard',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: primaryColor,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
-              ),
 
-              const SizedBox(height: 15),
-            ],
+                const SizedBox(height: 15),
+              ],
+            ),
           ),
-        ),
         ),
       ),
     );

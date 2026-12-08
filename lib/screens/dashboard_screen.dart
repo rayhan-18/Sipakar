@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
+import '../widgets/banner_carousel.dart';
 import '../widgets/centered_content.dart';
 import '../widgets/page_transition.dart';
 import 'campus_screen.dart';
@@ -123,7 +124,7 @@ class DashboardScreen extends StatelessWidget {
 
                 // Sapaan pengguna
                 Text(
-                  'Halo, $nama! 👋',
+                  'Halo, $nama!',
                   style: const TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
@@ -139,111 +140,8 @@ class DashboardScreen extends StatelessWidget {
 
                 const SizedBox(height: 25),
 
-                // Banner utama
-                Container(
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [Color(0xFF3157C8), Color(0xFF2748A5)],
-                    ),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Stack(
-                    children: [
-                      // Hiasan lingkaran putih transparan di sudut
-                      Positioned(
-                        right: -35,
-                        top: -35,
-                        child: Container(
-                          width: 130,
-                          height: 130,
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.08),
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        right: 70,
-                        bottom: -55,
-                        child: Container(
-                          width: 110,
-                          height: 110,
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.08),
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(22),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Icon(
-                              Icons.auto_awesome,
-                              color: Colors.white,
-                              size: 35,
-                            ),
-
-                            const SizedBox(height: 15),
-
-                            const Text(
-                              'Temukan Pilihan Masa Depanmu',
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
-                              ),
-                            ),
-
-                            const SizedBox(height: 10),
-
-                            const Text(
-                              'Kenali potensi dirimu dan dapatkan rekomendasi '
-                              'antara kuliah, kerja, atau kuliah sambil kerja.',
-                              style: TextStyle(
-                                fontSize: 13,
-                                color: Colors.white,
-                                height: 1.5,
-                              ),
-                            ),
-
-                            const SizedBox(height: 20),
-
-                            SizedBox(
-                              width: double.infinity,
-                              child: ElevatedButton(
-                                onPressed: () {
-                                  _bukaHalaman(
-                                    context,
-                                    const InputDataScreen(),
-                                  );
-                                },
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.white,
-                                  foregroundColor: primaryColor,
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 14,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                ),
-                                child: const Text(
-                                  'MULAI ANALISIS',
-                                  style: TextStyle(fontWeight: FontWeight.bold),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                // Banner carousel (swipeable, 3 slide, auto-slide 5 detik)
+                const BannerCarousel(),
 
                 const SizedBox(height: 30),
 

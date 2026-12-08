@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import '../models/student_input.dart';
 import '../widgets/centered_content.dart';
 import '../widgets/page_transition.dart';
+import 'dashboard_screen.dart';
 import 'result_screen.dart';
 
 // Memformat angka menjadi ribuan dengan titik saat mengetik,
@@ -204,30 +205,101 @@ class _InputDataScreenState extends State<InputDataScreen> {
     );
   }
 
-  Widget _sectionCard({required List<Widget> children}) {
+  // Kartu putih radius 16 dengan header strip biru muda berisi
+  // ikon + judul bernomor tebal.
+  Widget _sectionCard({
+    required IconData icon,
+    required String title,
+    required List<Widget> children,
+  }) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: Colors.grey.shade200),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: children,
+        children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              color: primaryColor.withValues(alpha: 0.08),
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(16),
+                topRight: Radius.circular(16),
+              ),
+            ),
+            child: Row(
+              children: [
+                Icon(icon, color: primaryColor, size: 20),
+                const SizedBox(width: 8),
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: primaryColor,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: children,
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _sectionTitle(String title) {
-    return Text(
-      title,
-      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+  // Badge level skor: warna mengikuti level, ikon cek untuk Tinggi,
+  // minus untuk Sedang/Rendah, teks "Tinggi (70)" putih tebal.
+  Widget _levelBadge(double value) {
+    final isTinggi = _labelSkor(value) == 'Tinggi';
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: _warnaSkor(value),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            isTinggi ? Icons.check : Icons.remove,
+            color: Colors.white,
+            size: 14,
+          ),
+          const SizedBox(width: 4),
+          Text(
+            '${_labelSkor(value)} (${value.round()})',
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
-  // Satu blok slider: judul, label level + angka, slider, dan keterangan.
+  // Satu blok slider: judul, slider + badge level di kanan, keterangan.
+  // Bubble angka di atas slider memakai properti label pada Slider.
   Widget _sliderBlock({
     required String title,
     required double value,
@@ -237,24 +309,26 @@ class _InputDataScreenState extends State<InputDataScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionTitle(title),
-        const SizedBox(height: 8),
         Text(
-          '${_labelSkor(value)} (${value.round()})',
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: _warnaSkor(value),
-          ),
+          title,
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
         ),
-        Slider(
-          value: value,
-          min: 0,
-          max: 100,
-          divisions: 100,
-          activeColor: primaryColor,
-          label: '${value.round()}',
-          onChanged: onChanged,
+        const SizedBox(height: 4),
+        Row(
+          children: [
+            Expanded(
+              child: Slider(
+                value: value,
+                min: 0,
+                max: 100,
+                divisions: 100,
+                activeColor: primaryColor,
+                label: '${value.round()}',
+                onChanged: onChanged,
+              ),
+            ),
+            _levelBadge(value),
+          ],
         ),
         Text(
           keterangan,
@@ -273,6 +347,19 @@ class _InputDataScreenState extends State<InputDataScreen> {
         title: const Text('Input Data Siswa'),
         backgroundColor: primaryColor,
         foregroundColor: Colors.white,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.home),
+            tooltip: 'Beranda',
+            onPressed: () {
+              Navigator.pushAndRemoveUntil(
+                context,
+                slideRoute(const DashboardScreen()),
+                (route) => false,
+              );
+            },
+          ),
+        ],
       ),
 
       body: SafeArea(
@@ -282,26 +369,11 @@ class _InputDataScreenState extends State<InputDataScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Judul halaman
-                const Text(
-                  'Lengkapi Data Dirimu',
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                ),
-
-                const SizedBox(height: 8),
-
-                Text(
-                  'Isi lima variabel penilaian dengan jujur agar rekomendasi yang diberikan sesuai dengan kondisimu.',
-                  style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
-                ),
-
-                const SizedBox(height: 20),
-
                 // 1. Data Diri
                 _sectionCard(
+                  icon: Icons.person_outline,
+                  title: '1. Data Diri',
                   children: [
-                    _sectionTitle('1. Data Diri'),
-                    const SizedBox(height: 14),
                     _label('Nama Lengkap'),
                     const SizedBox(height: 8),
                     _textField(
@@ -310,11 +382,11 @@ class _InputDataScreenState extends State<InputDataScreen> {
                       icon: Icons.person_outline,
                     ),
                     const SizedBox(height: 14),
-                    _label('Rata-rata Nilai Raport (0 - 100)'),
+                    _label('Nilai Raport'),
                     const SizedBox(height: 8),
                     _textField(
                       nilaiController,
-                      hint: 'Contoh: 75',
+                      hint: 'Contoh: 85',
                       keyboardType: TextInputType.number,
                       icon: Icons.grade_outlined,
                     ),
@@ -325,10 +397,10 @@ class _InputDataScreenState extends State<InputDataScreen> {
 
                 // 2. Ekonomi Keluarga
                 _sectionCard(
+                  icon: Icons.account_balance_wallet_outlined,
+                  title: '2. Ekonomi Keluarga',
                   children: [
-                    _sectionTitle('2. Ekonomi Keluarga'),
-                    const SizedBox(height: 14),
-                    _label('Penghasilan Ayah (Rp per bulan)'),
+                    _label('Penghasilan Ayah (Rp/bulan)'),
                     const SizedBox(height: 8),
                     _textField(
                       ayahController,
@@ -339,7 +411,7 @@ class _InputDataScreenState extends State<InputDataScreen> {
                       inputFormatters: [_RupiahTextInputFormatter()],
                     ),
                     const SizedBox(height: 14),
-                    _label('Penghasilan Ibu (Rp per bulan)'),
+                    _label('Penghasilan Ibu (Rp/bulan)'),
                     const SizedBox(height: 8),
                     _textField(
                       ibuController,
@@ -358,16 +430,16 @@ class _InputDataScreenState extends State<InputDataScreen> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
-                        'Total: ${_formatRupiah(_totalPenghasilan)}',
+                        'Total Penghasilan Orang Tua: ${_formatRupiah(_totalPenghasilan)}',
                         style: TextStyle(
                           fontSize: 14,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.bold,
                           color: primaryColor,
                         ),
                       ),
                     ),
                     const SizedBox(height: 14),
-                    _label('Jumlah Tanggungan Keluarga'),
+                    _label('Jumlah Tanggungan'),
                     const SizedBox(height: 8),
                     _textField(
                       tanggunganController,
@@ -387,9 +459,9 @@ class _InputDataScreenState extends State<InputDataScreen> {
 
                 // 3. Minat & Kesiapan
                 _sectionCard(
+                  icon: Icons.psychology_outlined,
+                  title: '3. Minat & Kesiapan',
                   children: [
-                    _sectionTitle('3. Minat & Kesiapan'),
-                    const SizedBox(height: 14),
                     _sliderBlock(
                       title: 'Minat Melanjutkan Pendidikan',
                       value: minat,
