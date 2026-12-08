@@ -69,7 +69,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   'assets/images/hero_students.png',
                   width: double.infinity,
                   height: 280,
-                  fit: BoxFit.cover,
+                  fit: BoxFit.contain,
                 ),
 
                 // Konten di bawah ilustrasi

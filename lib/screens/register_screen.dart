@@ -143,7 +143,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   'assets/images/hero_students.png',
                   width: double.infinity,
                   height: 280,
-                  fit: BoxFit.cover,
+                  fit: BoxFit.contain,
                 ),
 
                 Padding(

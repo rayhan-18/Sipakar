@@ -51,7 +51,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
       mainAxisSize: MainAxisSize.min,
       children: [
         SizedBox(
-          height: 280,
+          height: 300,
           child: PageView(
             controller: _pageController,
             onPageChanged: (index) {
@@ -66,9 +66,9 @@ class _BannerCarouselState extends State<BannerCarousel> {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
-                title: 'Temukan Pilihan Masa Depanmu',
+                title: 'Temukan Masa Depanmu',
                 description:
-                    'Kenali potensi dirimu dan dapatkan rekomendasi antara kuliah, kerja, atau kuliah sambil kerja.',
+                    'Kenali potensi dirimu dan raih masa depanmu.',
                 buttonLabel: 'MULAI ANALISIS',
                 onButtonPressed: () {
                   Navigator.push(
@@ -78,8 +78,8 @@ class _BannerCarouselState extends State<BannerCarousel> {
                 },
                 // Gambar di kanan, di-clip mengikuti sudut slide.
                 rightChild: SizedBox(
-                  width: 150,
-                  height: 280,
+                  width: 120,
+                  height: 300,
                   child: Image.asset(
                     'assets/images/banner_student.png',
                     fit: BoxFit.cover,
@@ -94,7 +94,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
                 ),
                 title: 'Raih Beasiswa Impianmu',
                 description:
-                    'Banyak beasiswa menanti siswa berprestasi. Temukan yang paling cocok untukmu.',
+                    'Banyak beasiswa menanti siswa berprestasi.',
                 buttonLabel: 'LIHAT BEASISWA',
                 onButtonPressed: () {
                   Navigator.push(
@@ -119,7 +119,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
                 ),
                 title: 'Temukan Kampus Terbaik',
                 description:
-                    'Jelajahi kampus negeri impianmu di seluruh Indonesia dan mulai langkahmu.',
+                    'Jelajahi kampus negeri impianmu di seluruh Indonesia.',
                 buttonLabel: 'LIHAT KAMPUS',
                 onButtonPressed: () {
                   Navigator.push(
@@ -209,37 +209,41 @@ class _BannerCarouselState extends State<BannerCarousel> {
                   // Kolom teks di kiri.
                   Expanded(
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 20, 8, 20),
+                      padding: const EdgeInsets.fromLTRB(16, 16, 8, 16),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
                             title,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               color: Colors.white,
-                              fontSize: 20,
+                              fontSize: 18,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                           const SizedBox(height: 8),
                           Text(
                             description,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               color: Colors.white,
-                              fontSize: 13,
-                              height: 1.5,
+                              fontSize: 12,
+                              height: 1.4,
                             ),
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 12),
                           ElevatedButton(
                             onPressed: onButtonPressed,
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.white,
                               foregroundColor: _primary,
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 12,
+                                horizontal: 14,
+                                vertical: 10,
                               ),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
@@ -248,6 +252,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
                             child: Text(
                               buttonLabel,
                               style: const TextStyle(
+                                fontSize: 13,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
