@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/student_input.dart';
+import '../widgets/centered_content.dart';
+import '../widgets/page_transition.dart';
 import 'campus_screen.dart';
 import 'dashboard_screen.dart';
 import 'scholarship_screen.dart';
@@ -36,6 +38,48 @@ class ResultScreen extends StatelessWidget {
       buffer.write(angka[i]);
     }
     return 'Rp $buffer';
+  }
+
+  // Alasan rekomendasi yang diturunkan dari data input siswa.
+  // Persentase di atas tetap contoh statis sampai mesin hitung dibuat.
+  List<String> _alasanRekomendasi() {
+    final alasan = <String>[];
+
+    if (input.minat >= 70) {
+      alasan.add(
+        'Minatmu melanjutkan pendidikan tinggi (${input.minat.round()}/100), jadi kuliah tetap menjadi pilihan utama.',
+      );
+    } else if (input.minat < 40) {
+      alasan.add(
+        'Minatmu melanjutkan pendidikan masih rendah (${input.minat.round()}/100), sehingga bekerja bisa menjadi pilihan yang realistis.',
+      );
+    }
+
+    if (input.totalPenghasilanOrtu <= 3500000) {
+      alasan.add(
+        'Penghasilan orang tuamu ${_formatRupiah(input.totalPenghasilanOrtu)} per bulan, jadi biaya kuliah perlu dibantu dengan bekerja atau beasiswa.',
+      );
+    }
+
+    if (input.jumlahTanggungan >= 4) {
+      alasan.add(
+        'Jumlah tanggungan keluargamu cukup besar (${input.jumlahTanggungan} anak), sehingga penghasilan tambahan dari bekerja akan sangat membantu.',
+      );
+    }
+
+    if (input.kesediaanLuarKota >= 70) {
+      alasan.add(
+        'Kamu siap merantau (${input.kesediaanLuarKota.round()}/100), jadi pilihan kampus di luar kota terbuka lebar.',
+      );
+    }
+
+    if (alasan.isEmpty) {
+      alasan.add(
+        'Datamu menunjukkan kondisi yang cukup seimbang, sehingga kuliah sambil kerja memberi fleksibilitas paling besar.',
+      );
+    }
+
+    return alasan.take(3).toList();
   }
 
   Widget _persenBar(String label, double persen, String persenTeks, Color warna) {
@@ -130,16 +174,17 @@ class ResultScreen extends StatelessWidget {
       ),
 
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Judul halaman
-              Text(
-                'Hasil Analisis untuk ${input.nama}',
-                style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-              ),
+        child: CenteredContent(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Judul halaman
+                Text(
+                  'Hasil Analisis untuk ${input.nama}',
+                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                ),
 
               const SizedBox(height: 8),
 
@@ -204,6 +249,58 @@ class ResultScreen extends StatelessWidget {
                         fontSize: 13,
                         color: Colors.white,
                         height: 1.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 24),
+
+              // Kartu alasan rekomendasi
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: Colors.grey.shade200),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Kenapa rekomendasi ini?',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    ..._alasanRekomendasi().map(
+                      (alasan) => Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(
+                              Icons.check_circle,
+                              size: 18,
+                              color: primaryColor,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                alasan,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: Colors.grey.shade700,
+                                  height: 1.5,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ],
@@ -291,9 +388,7 @@ class ResultScreen extends StatelessWidget {
                   onPressed: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(
-                        builder: (context) => const CampusScreen(),
-                      ),
+                      slideRoute(const CampusScreen()),
                     );
                   },
                   style: ElevatedButton.styleFrom(
@@ -320,9 +415,7 @@ class ResultScreen extends StatelessWidget {
                   onPressed: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(
-                        builder: (context) => const ScholarshipScreen(),
-                      ),
+                      slideRoute(const ScholarshipScreen()),
                     );
                   },
                   style: OutlinedButton.styleFrom(
@@ -341,6 +434,30 @@ class ResultScreen extends StatelessWidget {
 
               const SizedBox(height: 12),
 
+              // Tombol ubah data (kembali ke layar input)
+              SizedBox(
+                width: double.infinity,
+                height: 52,
+                child: OutlinedButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: primaryColor,
+                    side: BorderSide(color: primaryColor, width: 1.5),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: const Text(
+                    'UBAH DATA',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
               // Tombol kembali ke dashboard
               SizedBox(
                 width: double.infinity,
@@ -349,9 +466,7 @@ class ResultScreen extends StatelessWidget {
                   onPressed: () {
                     Navigator.pushAndRemoveUntil(
                       context,
-                      MaterialPageRoute(
-                        builder: (context) => const DashboardScreen(),
-                      ),
+                      slideRoute(const DashboardScreen()),
                       (route) => false,
                     );
                   },
@@ -369,6 +484,7 @@ class ResultScreen extends StatelessWidget {
               const SizedBox(height: 15),
             ],
           ),
+        ),
         ),
       ),
     );

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/centered_content.dart';
 
 class _Riwayat {
   final String tanggal;
@@ -142,16 +143,17 @@ class HistoryScreen extends StatelessWidget {
       ),
 
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Judul halaman
-              const Text(
-                'Riwayat Analisismu',
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-              ),
+        child: CenteredContent(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Judul halaman
+                const Text(
+                  'Riwayat Analisismu',
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                ),
 
               const SizedBox(height: 8),
 
@@ -176,6 +178,7 @@ class HistoryScreen extends StatelessWidget {
               const SizedBox(height: 15),
             ],
           ),
+        ),
         ),
       ),
     );
