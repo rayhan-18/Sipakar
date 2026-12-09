@@ -4,15 +4,28 @@ import '../widgets/centered_content.dart';
 class _Riwayat {
   final String tanggal;
   final String nama;
+  final double persenKuliah;
+  final double persenBekerja;
+  final double persenKsk;
   final String rekomendasi;
-  final String persen;
 
   const _Riwayat({
     required this.tanggal,
     required this.nama,
+    required this.persenKuliah,
+    required this.persenBekerja,
+    required this.persenKsk,
     required this.rekomendasi,
-    required this.persen,
   });
+
+  double get persenUtama {
+    if (rekomendasi == 'Kuliah Sambil Kerja') return persenKsk;
+    if (rekomendasi == 'Bekerja') return persenBekerja;
+    return persenKuliah;
+  }
+
+  static String formatPersen(double nilai) =>
+      '${nilai.toStringAsFixed(2).replaceAll('.', ',')}%';
 }
 
 class HistoryScreen extends StatelessWidget {
@@ -23,16 +36,20 @@ class HistoryScreen extends StatelessWidget {
 
   static const List<_Riwayat> _daftarRiwayat = [
     _Riwayat(
-      tanggal: '8 Desember 2026',
+      tanggal: '10 Desember 2026',
       nama: 'Andi Pratama',
+      persenKuliah: 36.41,
+      persenBekerja: 18.27,
+      persenKsk: 45.32,
       rekomendasi: 'Kuliah Sambil Kerja',
-      persen: '41,33%',
     ),
     _Riwayat(
       tanggal: '2 Desember 2026',
       nama: 'Budi Santoso',
+      persenKuliah: 52.40,
+      persenBekerja: 21.15,
+      persenKsk: 26.45,
       rekomendasi: 'Kuliah',
-      persen: '36,50%',
     ),
   ];
 
@@ -82,13 +99,22 @@ class HistoryScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
-                    '${riwayat.rekomendasi} - ${riwayat.persen}',
+                    '${riwayat.rekomendasi} — ${_Riwayat.formatPersen(riwayat.persenUtama)}',
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
                       color: primaryColor,
                     ),
                   ),
+                ),
+
+                const SizedBox(height: 8),
+
+                Text(
+                  'Kuliah ${_Riwayat.formatPersen(riwayat.persenKuliah)} • '
+                  'Bekerja ${_Riwayat.formatPersen(riwayat.persenBekerja)} • '
+                  'KSK ${_Riwayat.formatPersen(riwayat.persenKsk)}',
+                  style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
                 ),
               ],
             ),

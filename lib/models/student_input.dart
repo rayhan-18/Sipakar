@@ -1,21 +1,33 @@
 class StudentInput {
   final String nama;
-  final double penghasilanAyah;
-  final double penghasilanIbu;
+  final String kelas;
+  final String sekolah;
+  final List<int> jawabanMinat;
   final double nilaiRaport;
+  final double pendapatanGabungan;
   final int jumlahTanggungan;
-  final double minat;
-  final double kesediaanLuarKota;
+  final String jurusanDiminati;
+  final String domisili;
+  final double kemampuanBiaya;
+  final String pilihanJadwal;
+  final bool bersediaKsk;
 
   const StudentInput({
     required this.nama,
-    required this.penghasilanAyah,
-    required this.penghasilanIbu,
+    required this.kelas,
+    required this.sekolah,
+    required this.jawabanMinat,
     required this.nilaiRaport,
+    required this.pendapatanGabungan,
     required this.jumlahTanggungan,
-    required this.minat,
-    required this.kesediaanLuarKota,
+    required this.jurusanDiminati,
+    required this.domisili,
+    required this.kemampuanBiaya,
+    required this.pilihanJadwal,
+    required this.bersediaKsk,
   });
 
-  double get totalPenghasilanOrtu => penghasilanAyah + penghasilanIbu;
+  double get skorMinat => jawabanMinat.isEmpty
+      ? 0
+      : jawabanMinat.reduce((a, b) => a + b) / jawabanMinat.length;
 }

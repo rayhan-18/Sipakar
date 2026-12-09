@@ -6,9 +6,6 @@ import '../widgets/page_transition.dart';
 import 'dashboard_screen.dart';
 import 'result_screen.dart';
 
-// Memformat angka menjadi ribuan dengan titik saat mengetik,
-// mis. ketik 3500000 tampil 3.500.000. Nilai yang disimpan tetap
-// angka mentah karena titik dihilangkan lagi saat parsing.
 class _RupiahTextInputFormatter extends TextInputFormatter {
   @override
   TextEditingValue formatEditUpdate(
@@ -48,16 +45,29 @@ class InputDataScreen extends StatefulWidget {
 
 class _InputDataScreenState extends State<InputDataScreen> {
   final namaController = TextEditingController();
-  final ayahController = TextEditingController();
-  final ibuController = TextEditingController();
+  final kelasController = TextEditingController();
+  final sekolahController = TextEditingController();
   final nilaiController = TextEditingController();
+  final pendapatanController = TextEditingController();
   final tanggunganController = TextEditingController();
+  final jurusanController = TextEditingController();
+  final domisiliController = TextEditingController();
+  final biayaController = TextEditingController();
 
-  double minat = 50;
-  double kesediaanLuarKota = 50;
+  final List<int?> jawabanMinat = List<int?>.filled(15, null);
+  String pilihanJadwal = 'reguler';
+  bool bersediaKsk = false;
 
   final Color primaryColor = const Color(0xFF3157C8);
   final Color backgroundColor = const Color(0xFFF5F6FF);
+
+  static const List<String> _legendaSkala = [
+    '1 Sangat Tidak Setuju',
+    '2 Tidak Setuju',
+    '3 Netral',
+    '4 Setuju',
+    '5 Sangat Setuju',
+  ];
 
   double? _parseRupiah(String text) {
     final bersih = text.replaceAll('.', '').replaceAll(',', '').replaceAll(' ', '').trim();
@@ -69,66 +79,59 @@ class _InputDataScreenState extends State<InputDataScreen> {
     return double.tryParse(text.replaceAll(',', '.').trim()) ?? -1;
   }
 
-  String _formatRupiah(double value) {
-    final angka = value.round().toString();
-    final buffer = StringBuffer();
-    for (int i = 0; i < angka.length; i++) {
-      if (i > 0 && (angka.length - i) % 3 == 0) {
-        buffer.write('.');
-      }
-      buffer.write(angka[i]);
-    }
-    return 'Rp $buffer';
-  }
-
-  String _labelSkor(double value) {
-    if (value < 40) return 'Rendah';
-    if (value < 70) return 'Sedang';
-    return 'Tinggi';
-  }
-
-  // Warna label skor: Rendah oranye, Sedang amber, Tinggi hijau.
-  Color _warnaSkor(double value) {
-    if (value < 40) return const Color(0xFFEA580C);
-    if (value < 70) return const Color(0xFFD97706);
-    return const Color(0xFF059669);
-  }
-
-  double get _totalPenghasilan {
-    return (_parseRupiah(ayahController.text) ?? 0) +
-        (_parseRupiah(ibuController.text) ?? 0);
-  }
-
   void _showError(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message)),
     );
   }
 
-  // Tombol lihat hasil
+  int get _jumlahTerjawab {
+    return jawabanMinat.where((jawaban) => jawaban != null).length;
+  }
+
+  double? get _rataRataMinat {
+    final terjawab = jawabanMinat.whereType<int>().toList();
+    if (terjawab.isEmpty) return null;
+    return terjawab.reduce((a, b) => a + b) / terjawab.length;
+  }
+
+  String get _teksRataRataMinat {
+    final rataRata = _rataRataMinat;
+    if (rataRata == null) {
+      return 'Rata-rata skor minat: - (0/15 terjawab)';
+    }
+    final teks = rataRata.toStringAsFixed(2).replaceAll('.', ',');
+    return 'Rata-rata skor minat: $teks ($_jumlahTerjawab/15 terjawab)';
+  }
+
   void _lihatHasil() {
     final nama = namaController.text.trim();
-    final penghasilanAyah = _parseRupiah(ayahController.text);
-    final penghasilanIbu = _parseRupiah(ibuController.text);
+    final kelas = kelasController.text.trim();
+    final sekolah = sekolahController.text.trim();
     final nilaiRaport = _parseSkor(nilaiController.text);
+    final pendapatanGabungan = _parseRupiah(pendapatanController.text);
     final tanggungan = int.tryParse(tanggunganController.text.trim());
+    final jurusan = jurusanController.text.trim();
+    final domisili = domisiliController.text.trim();
+    final biaya = _parseRupiah(biayaController.text);
 
     if (nama.isEmpty) {
-      _showError('Nama siswa harus diisi!');
+      _showError('Nama lengkap harus diisi!');
       return;
     }
 
-    if (ayahController.text.trim().isEmpty ||
-        ibuController.text.trim().isEmpty) {
-      _showError('Penghasilan ayah dan ibu harus diisi!');
+    if (kelas.isEmpty) {
+      _showError('Kelas harus diisi!');
       return;
     }
 
-    if (penghasilanAyah == null ||
-        penghasilanIbu == null ||
-        penghasilanAyah < 0 ||
-        penghasilanIbu < 0) {
-      _showError('Penghasilan harus berupa angka yang valid!');
+    if (sekolah.isEmpty) {
+      _showError('Sekolah harus diisi!');
+      return;
+    }
+
+    if (_jumlahTerjawab < 15) {
+      _showError('Semua pernyataan kuesioner minat harus dijawab!');
       return;
     }
 
@@ -137,19 +140,44 @@ class _InputDataScreenState extends State<InputDataScreen> {
       return;
     }
 
-    if (tanggungan == null || tanggungan < 1) {
-      _showError('Jumlah tanggungan harus diisi dengan angka minimal 1!');
+    if (pendapatanGabungan == null || pendapatanGabungan <= 0) {
+      _showError('Pendapatan gabungan orang tua harus diisi dengan angka lebih dari 0!');
+      return;
+    }
+
+    if (tanggungan == null || tanggungan < 1 || tanggungan > 7) {
+      _showError('Jumlah tanggungan harus diisi dengan angka 1 sampai 7!');
+      return;
+    }
+
+    if (jurusan.isEmpty) {
+      _showError('Jurusan/program studi yang diminati harus diisi!');
+      return;
+    }
+
+    if (domisili.isEmpty) {
+      _showError('Domisili harus diisi!');
+      return;
+    }
+
+    if (biaya == null || biaya <= 0) {
+      _showError('Kemampuan biaya per semester harus diisi dengan angka lebih dari 0!');
       return;
     }
 
     final input = StudentInput(
       nama: nama,
-      penghasilanAyah: penghasilanAyah,
-      penghasilanIbu: penghasilanIbu,
+      kelas: kelas,
+      sekolah: sekolah,
+      jawabanMinat: jawabanMinat.whereType<int>().toList(),
       nilaiRaport: nilaiRaport,
+      pendapatanGabungan: pendapatanGabungan,
       jumlahTanggungan: tanggungan,
-      minat: minat,
-      kesediaanLuarKota: kesediaanLuarKota,
+      jurusanDiminati: jurusan,
+      domisili: domisili,
+      kemampuanBiaya: biaya,
+      pilihanJadwal: pilihanJadwal,
+      bersediaKsk: bersediaKsk,
     );
 
     Navigator.push(
@@ -161,10 +189,14 @@ class _InputDataScreenState extends State<InputDataScreen> {
   @override
   void dispose() {
     namaController.dispose();
-    ayahController.dispose();
-    ibuController.dispose();
+    kelasController.dispose();
+    sekolahController.dispose();
     nilaiController.dispose();
+    pendapatanController.dispose();
     tanggunganController.dispose();
+    jurusanController.dispose();
+    domisiliController.dispose();
+    biayaController.dispose();
     super.dispose();
   }
 
@@ -180,13 +212,11 @@ class _InputDataScreenState extends State<InputDataScreen> {
     String? hint,
     TextInputType keyboardType = TextInputType.text,
     IconData? icon,
-    void Function(String)? onChanged,
     List<TextInputFormatter>? inputFormatters,
   }) {
     return TextField(
       controller: controller,
       keyboardType: keyboardType,
-      onChanged: onChanged,
       inputFormatters: inputFormatters,
       decoration: InputDecoration(
         hintText: hint,
@@ -205,8 +235,6 @@ class _InputDataScreenState extends State<InputDataScreen> {
     );
   }
 
-  // Kartu putih radius 16 dengan header strip biru muda berisi
-  // ikon + judul bernomor tebal.
   Widget _sectionCard({
     required IconData icon,
     required String title,
@@ -266,74 +294,101 @@ class _InputDataScreenState extends State<InputDataScreen> {
     );
   }
 
-  // Badge level skor: warna mengikuti level, ikon cek untuk Tinggi,
-  // minus untuk Sedang/Rendah, teks "Tinggi (70)" putih tebal.
-  Widget _levelBadge(double value) {
-    final isTinggi = _labelSkor(value) == 'Tinggi';
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: _warnaSkor(value),
-        borderRadius: BorderRadius.circular(8),
+  Widget _pilihanChip({
+    required String label,
+    required bool selected,
+    required VoidCallback onSelected,
+  }) {
+    return ChoiceChip(
+      label: Text(
+        label,
+        style: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.bold,
+          color: selected ? Colors.white : primaryColor,
+        ),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
+      selected: selected,
+      selectedColor: primaryColor,
+      backgroundColor: Colors.white,
+      side: BorderSide(color: primaryColor),
+      onSelected: (_) => onSelected(),
+    );
+  }
+
+  Widget _pernyataanMinat(int nomor, String pernyataan) {
+    final index = nomor - 1;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            isTinggi ? Icons.check : Icons.remove,
-            color: Colors.white,
-            size: 14,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 26,
+                height: 26,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: primaryColor.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  '$nomor',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    color: primaryColor,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  pernyataan,
+                  style: const TextStyle(fontSize: 14, height: 1.4),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: 4),
-          Text(
-            '${_labelSkor(value)} (${value.round()})',
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-            ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            children: List.generate(5, (i) {
+              final nilai = i + 1;
+              return _pilihanChip(
+                label: '$nilai',
+                selected: jawabanMinat[index] == nilai,
+                onSelected: () {
+                  setState(() {
+                    jawabanMinat[index] = nilai;
+                  });
+                },
+              );
+            }),
           ),
         ],
       ),
     );
   }
 
-  // Satu blok slider: judul, slider + badge level di kanan, keterangan.
-  // Bubble angka di atas slider memakai properti label pada Slider.
-  Widget _sliderBlock({
-    required String title,
-    required double value,
-    required ValueChanged<double> onChanged,
-    required String keterangan,
-  }) {
+  Widget _kelompokKuesioner(String judul, List<String> pernyataan, int mulai) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          title,
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+          judul,
+          style: TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.bold,
+            color: primaryColor,
+          ),
         ),
-        const SizedBox(height: 4),
-        Row(
-          children: [
-            Expanded(
-              child: Slider(
-                value: value,
-                min: 0,
-                max: 100,
-                divisions: 100,
-                activeColor: primaryColor,
-                label: '${value.round()}',
-                onChanged: onChanged,
-              ),
-            ),
-            _levelBadge(value),
-          ],
-        ),
-        Text(
-          keterangan,
-          style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
-        ),
+        const SizedBox(height: 12),
+        ...List.generate(pernyataan.length, (i) {
+          return _pernyataanMinat(mulai + i, pernyataan[i]);
+        }),
       ],
     );
   }
@@ -369,10 +424,10 @@ class _InputDataScreenState extends State<InputDataScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // 1. Data Diri
+                // A. Data Siswa
                 _sectionCard(
                   icon: Icons.person_outline,
-                  title: '1. Data Diri',
+                  title: 'A. Data Siswa',
                   children: [
                     _label('Nama Lengkap'),
                     const SizedBox(height: 8),
@@ -382,6 +437,126 @@ class _InputDataScreenState extends State<InputDataScreen> {
                       icon: Icons.person_outline,
                     ),
                     const SizedBox(height: 14),
+                    _label('Kelas'),
+                    const SizedBox(height: 8),
+                    _textField(
+                      kelasController,
+                      hint: 'Contoh: XII RPL 1',
+                      icon: Icons.class_outlined,
+                    ),
+                    const SizedBox(height: 14),
+                    _label('Sekolah'),
+                    const SizedBox(height: 8),
+                    _textField(
+                      sekolahController,
+                      hint: 'Masukkan nama sekolah',
+                      icon: Icons.school_outlined,
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 16),
+
+                // B. Kuesioner Minat
+                _sectionCard(
+                  icon: Icons.psychology_outlined,
+                  title: 'B. Kuesioner Minat',
+                  children: [
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: backgroundColor,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: _legendaSkala
+                            .map(
+                              (item) => Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 2),
+                                child: Text(
+                                  item,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: Colors.grey.shade700,
+                                  ),
+                                ),
+                              ),
+                            )
+                            .toList(),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: primaryColor.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        _teksRataRataMinat,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: primaryColor,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    _kelompokKuesioner(
+                      'A. Keinginan untuk berprestasi',
+                      const [
+                        'Saya berusaha meraih prestasi belajar yang tinggi agar lebih mudah diterima di perguruan tinggi.',
+                        'Saya mempunyai target belajar sampai ke perguruan tinggi karena hal itu merupakan prestasi tersendiri.',
+                        'Saya belajar lebih giat, termasuk mengikuti bimbingan/les persiapan seleksi masuk perguruan tinggi.',
+                        'Saya mengembangkan kemampuan non-akademik untuk menunjang prestasi saya.',
+                      ],
+                      1,
+                    ),
+                    const SizedBox(height: 8),
+                    _kelompokKuesioner(
+                      'B. Keinginan untuk mencapai cita-cita',
+                      const [
+                        'Saya yakin melanjutkan pendidikan ke perguruan tinggi akan memudahkan saya mencapai cita-cita.',
+                        'Saya memilih jurusan di perguruan tinggi yang sesuai dengan cita-cita saya.',
+                        'Saya mempersiapkan diri untuk mengikuti seleksi masuk perguruan tinggi.',
+                        'Saya mengikuti berbagai try out seleksi masuk perguruan tinggi.',
+                      ],
+                      5,
+                    ),
+                    const SizedBox(height: 8),
+                    _kelompokKuesioner(
+                      'C. Adanya perasaan senang',
+                      const [
+                        'Saya merasa senang bila diterima di perguruan tinggi pada jurusan yang saya inginkan.',
+                        'Saya senang mengikuti kegiatan sosialisasi dari perguruan tinggi.',
+                        'Saya senang berdiskusi tentang perguruan tinggi dengan orang tua dan teman-teman.',
+                      ],
+                      9,
+                    ),
+                    const SizedBox(height: 8),
+                    _kelompokKuesioner(
+                      'D. Ketertarikan terhadap informasi perguruan tinggi',
+                      const [
+                        'Saya tertarik mencari informasi tentang tata cara masuk perguruan tinggi.',
+                        'Saya tertarik mencari informasi tentang peluang masuk jurusan yang saya inginkan di perguruan tinggi.',
+                        'Saya mengikuti perkembangan informasi tentang pendidikan di perguruan tinggi.',
+                        'Saya mengikuti expo perguruan tinggi untuk mengetahui karakteristik perguruan tinggi.',
+                      ],
+                      12,
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 16),
+
+                // C. Data Penilaian
+                _sectionCard(
+                  icon: Icons.assignment_outlined,
+                  title: 'C. Data Penilaian',
+                  children: [
                     _label('Nilai Raport'),
                     const SizedBox(height: 8),
                     _textField(
@@ -390,53 +565,15 @@ class _InputDataScreenState extends State<InputDataScreen> {
                       keyboardType: TextInputType.number,
                       icon: Icons.grade_outlined,
                     ),
-                  ],
-                ),
-
-                const SizedBox(height: 16),
-
-                // 2. Ekonomi Keluarga
-                _sectionCard(
-                  icon: Icons.account_balance_wallet_outlined,
-                  title: '2. Ekonomi Keluarga',
-                  children: [
-                    _label('Penghasilan Ayah (Rp/bulan)'),
+                    const SizedBox(height: 14),
+                    _label('Pendapatan Gabungan Orang Tua (Rp/bulan)'),
                     const SizedBox(height: 8),
                     _textField(
-                      ayahController,
-                      hint: 'Contoh: 2.500.000',
+                      pendapatanController,
+                      hint: 'Contoh: 3.500.000',
                       keyboardType: TextInputType.number,
                       icon: Icons.money_outlined,
-                      onChanged: (_) => setState(() {}),
                       inputFormatters: [_RupiahTextInputFormatter()],
-                    ),
-                    const SizedBox(height: 14),
-                    _label('Penghasilan Ibu (Rp/bulan)'),
-                    const SizedBox(height: 8),
-                    _textField(
-                      ibuController,
-                      hint: 'Contoh: 1.000.000 (isi 0 jika tidak ada)',
-                      keyboardType: TextInputType.number,
-                      icon: Icons.money_outlined,
-                      onChanged: (_) => setState(() {}),
-                      inputFormatters: [_RupiahTextInputFormatter()],
-                    ),
-                    const SizedBox(height: 14),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: backgroundColor,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        'Total Penghasilan Orang Tua: ${_formatRupiah(_totalPenghasilan)}',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          color: primaryColor,
-                        ),
-                      ),
                     ),
                     const SizedBox(height: 14),
                     _label('Jumlah Tanggungan'),
@@ -457,33 +594,87 @@ class _InputDataScreenState extends State<InputDataScreen> {
 
                 const SizedBox(height: 16),
 
-                // 3. Minat & Kesiapan
+                // D. Data Pendukung
                 _sectionCard(
-                  icon: Icons.psychology_outlined,
-                  title: '3. Minat & Kesiapan',
+                  icon: Icons.info_outline,
+                  title: 'D. Data Pendukung',
                   children: [
-                    _sliderBlock(
-                      title: 'Minat Melanjutkan Pendidikan',
-                      value: minat,
-                      onChanged: (value) {
-                        setState(() {
-                          minat = value;
-                        });
-                      },
-                      keterangan:
-                          'Seberapa besar keinginanmu untuk melanjutkan pendidikan ke perguruan tinggi?',
+                    _label('Jurusan/Program Studi Diminati'),
+                    const SizedBox(height: 8),
+                    _textField(
+                      jurusanController,
+                      hint: 'Contoh: Sistem Informasi',
+                      icon: Icons.school_outlined,
                     ),
-                    const SizedBox(height: 20),
-                    _sliderBlock(
-                      title: 'Kesediaan Kuliah di Luar Kota',
-                      value: kesediaanLuarKota,
-                      onChanged: (value) {
-                        setState(() {
-                          kesediaanLuarKota = value;
-                        });
-                      },
-                      keterangan:
-                          'Seberapa siap kamu kuliah di luar kota, termasuk kesiapan biaya hidup dan tinggal di perantauan?',
+                    const SizedBox(height: 14),
+                    _label('Domisili'),
+                    const SizedBox(height: 8),
+                    _textField(
+                      domisiliController,
+                      hint: 'Contoh: Tangerang',
+                      icon: Icons.location_on_outlined,
+                    ),
+                    const SizedBox(height: 14),
+                    _label('Kemampuan Biaya per Semester (Rp)'),
+                    const SizedBox(height: 8),
+                    _textField(
+                      biayaController,
+                      hint: 'Contoh: 5.000.000',
+                      keyboardType: TextInputType.number,
+                      icon: Icons.money_outlined,
+                      inputFormatters: [_RupiahTextInputFormatter()],
+                    ),
+                    const SizedBox(height: 14),
+                    _label('Pilihan Kuliah'),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        _pilihanChip(
+                          label: 'Reguler',
+                          selected: pilihanJadwal == 'reguler',
+                          onSelected: () {
+                            setState(() {
+                              pilihanJadwal = 'reguler';
+                            });
+                          },
+                        ),
+                        _pilihanChip(
+                          label: 'Fleksibel',
+                          selected: pilihanJadwal == 'fleksibel',
+                          onSelected: () {
+                            setState(() {
+                              pilihanJadwal = 'fleksibel';
+                            });
+                          },
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    _label('Kesediaan Kuliah Sambil Kerja'),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        _pilihanChip(
+                          label: 'Ya',
+                          selected: bersediaKsk == true,
+                          onSelected: () {
+                            setState(() {
+                              bersediaKsk = true;
+                            });
+                          },
+                        ),
+                        _pilihanChip(
+                          label: 'Tidak',
+                          selected: bersediaKsk == false,
+                          onSelected: () {
+                            setState(() {
+                              bersediaKsk = false;
+                            });
+                          },
+                        ),
+                      ],
                     ),
                   ],
                 ),

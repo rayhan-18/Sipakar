@@ -7,6 +7,7 @@ import 'campus_screen.dart';
 import 'history_screen.dart';
 import 'input_data_screen.dart';
 import 'login_screen.dart';
+import 'master_data_screen.dart';
 import 'result_screen.dart';
 import 'scholarship_screen.dart';
 
@@ -165,7 +166,7 @@ class DashboardScreen extends StatelessWidget {
                       context,
                       Icons.assignment_outlined,
                       'Input Data Siswa',
-                      'Lengkapi lima variabel penilaian.',
+                      'Lengkapi empat variabel penilaian.',
                       () => _bukaHalaman(context, const InputDataScreen()),
                     ),
 
@@ -194,6 +195,22 @@ class DashboardScreen extends StatelessWidget {
                       'Rekomendasi Beasiswa',
                       'Temukan peluang bantuan pendidikan.',
                       () => _bukaHalaman(context, const ScholarshipScreen()),
+                    ),
+
+                    menuCard(
+                      context,
+                      Icons.history_outlined,
+                      'Riwayat Penilaian',
+                      'Lihat hasil penilaianmu sebelumnya.',
+                      () => _bukaHalaman(context, const HistoryScreen()),
+                    ),
+
+                    menuCard(
+                      context,
+                      Icons.storage_outlined,
+                      'Data Master',
+                      'Kelola data kampus, prodi, dan beasiswa.',
+                      () => _bukaHalaman(context, const MasterDataScreen()),
                     ),
                   ],
                 ),

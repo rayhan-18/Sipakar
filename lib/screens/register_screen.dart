@@ -14,6 +14,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
   final confirmPasswordController = TextEditingController();
+  final kelasController = TextEditingController();
+  final sekolahController = TextEditingController();
 
   bool obscurePassword = true;
   bool obscureConfirmPassword = true;
@@ -63,6 +65,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
     emailController.dispose();
     passwordController.dispose();
     confirmPasswordController.dispose();
+    kelasController.dispose();
+    sekolahController.dispose();
     super.dispose();
   }
 
@@ -237,6 +241,26 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         confirmPasswordController,
                         Icons.lock_outline,
                         passwordType: 2,
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      // Input kelas (opsional)
+                      inputField(
+                        'Kelas (Opsional)',
+                        'Contoh: XII',
+                        kelasController,
+                        Icons.class_outlined,
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      // Input sekolah (opsional)
+                      inputField(
+                        'Sekolah (Opsional)',
+                        'Contoh: SMK Negeri 1 Tangerang',
+                        sekolahController,
+                        Icons.school_outlined,
                       ),
 
                       const SizedBox(height: 22),

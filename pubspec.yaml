@@ -62,6 +62,7 @@ flutter:
     - assets/images/hero_students.png
     - assets/images/banner_student.png
     - assets/images/campus_building.png
+    - assets/images/achievement.png
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
