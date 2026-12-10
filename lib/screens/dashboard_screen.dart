@@ -475,7 +475,7 @@ class DashboardScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(20),
                         child: Container(
                           width: double.infinity,
-                          padding: const EdgeInsets.all(20),
+                          padding: const EdgeInsets.all(24),
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(20),
@@ -489,31 +489,71 @@ class DashboardScreen extends StatelessWidget {
                           ),
                           child: Column(
                             children: [
-                              Icon(
-                                Icons.history,
-                                size: 40,
-                                color: Colors.grey.shade400,
+                              // Ikon jam di tengah, diapit garis horizontal.
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Container(
+                                      height: 2,
+                                      decoration: BoxDecoration(
+                                        color: primaryColor.withValues(
+                                          alpha: 0.15,
+                                        ),
+                                        borderRadius: BorderRadius.circular(1),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Container(
+                                    width: 56,
+                                    height: 56,
+                                    decoration: const BoxDecoration(
+                                      color: Color(0xFFEAF1FF),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Icon(
+                                      Icons.history,
+                                      size: 30,
+                                      color: primaryColor,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Container(
+                                      height: 2,
+                                      decoration: BoxDecoration(
+                                        color: primaryColor.withValues(
+                                          alpha: 0.15,
+                                        ),
+                                        borderRadius: BorderRadius.circular(1),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
 
-                              const SizedBox(height: 10),
+                              const SizedBox(height: 16),
 
-                              const Text(
+                              Text(
                                 'Belum Ada Riwayat Analisis',
+                                textAlign: TextAlign.center,
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
-                                  fontSize: 14,
+                                  fontSize: 20,
+                                  color: darkNavy,
                                 ),
                               ),
 
-                              const SizedBox(height: 5),
+                              const SizedBox(height: 8),
 
                               Text(
                                 'Hasil analisis yang kamu lakukan nantinya '
                                 'akan ditampilkan di sini.',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.grey.shade600,
+                                  fontSize: 14,
+                                  color: subtitleGrey,
+                                  height: 1.5,
                                 ),
                               ),
                             ],
@@ -522,16 +562,46 @@ class DashboardScreen extends StatelessWidget {
                       ),
                     ),
 
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 20),
+
+                    // Ilustrasi kampus (footer).
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: Image.asset(
+                          'assets/images/campus_building.png',
+                          width: double.infinity,
+                          height: 180,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 16),
 
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 24),
                       child: Center(
-                        child: Text(
-                          'NEXTSTEP - Your Future Starts Here',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.grey.shade500,
+                        child: Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(
+                                text: 'NEXTSTEP',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                  color: primaryColor,
+                                ),
+                              ),
+                              TextSpan(
+                                text: ' · Your Future Starts Here',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: Colors.grey.shade500,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
