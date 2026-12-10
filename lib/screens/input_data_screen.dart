@@ -317,7 +317,7 @@ class _InputDataScreenState extends State<InputDataScreen> {
                     ),
                   ),
                 ),
-                trailing?,
+                if (trailing != null) trailing,
               ],
             ),
             const SizedBox(height: 16),
