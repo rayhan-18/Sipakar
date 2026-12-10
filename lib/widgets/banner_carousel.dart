@@ -8,8 +8,8 @@ import 'package:sipakar/screens/campus_screen.dart';
 
 // Carousel banner di dashboard: 3 slide, geser otomatis tiap 5 detik,
 // slide berikutnya sedikit mengintip dari tepi.
-// Setiap slide memakai gambar banner (banner_student, banner_beasiswa,
-// banner_kampus) di sisi kanan.
+// Setiap slide memakai gambar banner full (banner_student, banner_beasiswa,
+// banner_kampus) sebagai latar, teks langsung di atas gambar tanpa latar.
 class BannerCarousel extends StatefulWidget {
   const BannerCarousel({super.key});
 
@@ -63,11 +63,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
             },
             children: [
               _buildSlide(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF3157C8), Color(0xFF2748A5)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
+                image: 'assets/images/banner_student.png',
                 title: 'Temukan Masa Depanmu',
                 description:
                     'Kenali potensi dirimu dan raih masa depanmu.',
@@ -78,22 +74,9 @@ class _BannerCarouselState extends State<BannerCarousel> {
                     slideRoute(const InputDataScreen()),
                   );
                 },
-                // Gambar di kanan, di-clip mengikuti sudut slide.
-                rightChild: SizedBox(
-                  width: 120,
-                  height: 260,
-                  child: Image.asset(
-                    'assets/images/banner_student.png',
-                    fit: BoxFit.cover,
-                  ),
-                ),
               ),
               _buildSlide(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF0F766E), Color(0xFF3157C8)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
+                image: 'assets/images/banner_beasiswa.png',
                 title: 'Raih Beasiswa Impianmu',
                 description:
                     'Banyak beasiswa menanti siswa berprestasi.',
@@ -104,21 +87,9 @@ class _BannerCarouselState extends State<BannerCarousel> {
                     slideRoute(const ScholarshipScreen()),
                   );
                 },
-                rightChild: SizedBox(
-                  width: 120,
-                  height: 260,
-                  child: Image.asset(
-                    'assets/images/banner_beasiswa.png',
-                    fit: BoxFit.cover,
-                  ),
-                ),
               ),
               _buildSlide(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF6D28D9), Color(0xFF3157C8)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
+                image: 'assets/images/banner_kampus.png',
                 title: 'Temukan Kampus Terbaik',
                 description:
                     'Jelajahi kampus negeri impianmu di seluruh Indonesia.',
@@ -129,14 +100,6 @@ class _BannerCarouselState extends State<BannerCarousel> {
                     slideRoute(const CampusScreen()),
                   );
                 },
-                rightChild: SizedBox(
-                  width: 120,
-                  height: 260,
-                  child: Image.asset(
-                    'assets/images/banner_kampus.png',
-                    fit: BoxFit.cover,
-                  ),
-                ),
               ),
             ],
           ),
@@ -163,143 +126,120 @@ class _BannerCarouselState extends State<BannerCarousel> {
     );
   }
 
-  // Satu slide banner: gradient, lingkaran dekoratif, teks di kiri,
-  // gambar banner di kanan.
+  // Satu slide banner: gambar full sebagai latar, teks + tombol langsung
+  // di atas gambar (tanpa latar/panel), bayangan teks biar tetap terbaca.
   Widget _buildSlide({
-    required Gradient gradient,
+    required String image,
     required String title,
     required String description,
     required String buttonLabel,
     required VoidCallback onButtonPressed,
-    required Widget rightChild,
   }) {
+    // Bayangan lembut di belakang teks supaya terbaca di atas gambar.
+    const textShadow = Shadow(
+      color: Color.fromRGBO(0, 0, 0, 0.45),
+      blurRadius: 6,
+      offset: Offset(0, 2),
+    );
+
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 6),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),
-        child: Container(
-          decoration: BoxDecoration(gradient: gradient),
-          child: Stack(
-            children: [
-              // Lingkaran putih transparan dekoratif di sudut.
-              Positioned(
-                top: -50,
-                right: -50,
-                child: Container(
-                  width: 160,
-                  height: 160,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.08),
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ),
-              Positioned(
-                bottom: -70,
-                left: -40,
-                child: Container(
-                  width: 140,
-                  height: 140,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.08),
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ),
-              Row(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            // Gambar banner full.
+            Image.asset(
+              image,
+              fit: BoxFit.cover,
+            ),
+            // Teks + tombol di bawah, langsung di atas gambar.
+            Positioned(
+              left: 16,
+              right: 16,
+              bottom: 16,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  // Kolom teks di kiri.
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 16, 8, 16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            title,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                            ),
+                  Text(
+                    title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      shadows: [textShadow],
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    description,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      height: 1.4,
+                      shadows: [textShadow],
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  // Tombol putih (pill) + panah.
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.15),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(20),
+                        onTap: onButtonPressed,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 10,
                           ),
-                          const SizedBox(height: 8),
-                          Text(
-                            description,
-                            maxLines: 3,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                              height: 1.4,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          // Tombol putih (pill) + panah.
-                          Container(
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(20),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.15),
-                                  blurRadius: 10,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            child: Material(
-                              color: Colors.transparent,
-                              child: InkWell(
-                                borderRadius: BorderRadius.circular(20),
-                                onTap: onButtonPressed,
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 14,
-                                    vertical: 10,
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Flexible(
-                                        child: Text(
-                                          buttonLabel,
-                                          maxLines: 2,
-                                          style: const TextStyle(
-                                            color: _primary,
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 6),
-                                      const Icon(
-                                        Icons.arrow_forward,
-                                        color: _primary,
-                                        size: 16,
-                                      ),
-                                    ],
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  buttonLabel,
+                                  maxLines: 2,
+                                  style: const TextStyle(
+                                    color: _primary,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.bold,
                                   ),
                                 ),
                               ),
-                            ),
+                              const SizedBox(width: 6),
+                              const Icon(
+                                Icons.arrow_forward,
+                                color: _primary,
+                                size: 16,
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
-                  // Gambar banner di kanan.
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: rightChild,
-                  ),
                 ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
