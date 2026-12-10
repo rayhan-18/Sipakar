@@ -564,18 +564,36 @@ class DashboardScreen extends StatelessWidget {
 
                     const SizedBox(height: 20),
 
-                    // Ilustrasi kampus (footer).
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 24),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(20),
-                        child: Image.asset(
+                    // Ilustrasi kampus (footer) — full-bleed tanpa card,
+                    // menyatu dengan latar dan ombak di bawah.
+                    Stack(
+                      children: [
+                        Image.asset(
                           'assets/images/dashboard_footer_campus.png',
                           width: double.infinity,
-                          height: 180,
+                          height: 200,
                           fit: BoxFit.cover,
                         ),
-                      ),
+                        // Fade di atas agar gambar menyatu dengan latar.
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          top: 0,
+                          height: 48,
+                          child: Container(
+                            decoration: const BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  Color(0xFFF5F6FF),
+                                  Colors.transparent,
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
 
                     const SizedBox(height: 16),
