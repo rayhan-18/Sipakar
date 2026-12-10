@@ -265,10 +265,13 @@ class _InputDataScreenState extends State<InputDataScreen> {
   }
 
   // Kartu seksi putih: badge lingkaran biru muda + garis vertikal + judul.
+  // trailing tidak nullable (default kotak kosong) supaya tidak perlu
+  // cek null di Row — sintaks null-aware element '?' tidak didukung
+  // versi Dart proyek ini.
   Widget _sectionCard({
     required IconData icon,
     required String title,
-    Widget? trailing,
+    Widget trailing = const SizedBox.shrink(),
     required List<Widget> children,
   }) {
     return Container(
@@ -317,7 +320,7 @@ class _InputDataScreenState extends State<InputDataScreen> {
                     ),
                   ),
                 ),
-                if (trailing != null) trailing,
+                trailing,
               ],
             ),
             const SizedBox(height: 16),
