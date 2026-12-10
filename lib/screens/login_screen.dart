@@ -239,43 +239,12 @@ class _LoginScreenState extends State<LoginScreen> {
 
                     const SizedBox(height: 8),
 
-                    // Hero + dekorasi pesawat kertas dan aksen
-                    Stack(
-                      children: [
-                        Image.asset(
-                          'assets/images/hero_students.png',
-                          width: double.infinity,
-                          height: 220,
-                          fit: BoxFit.cover,
-                        ),
-                        Positioned(
-                          top: 4,
-                          right: 28,
-                          child: Transform.rotate(
-                            angle: -0.35,
-                            child: Icon(
-                              Icons.send,
-                              color: primaryColor,
-                              size: 26,
-                            ),
-                          ),
-                        ),
-                        Positioned(
-                          top: 8,
-                          left: 24,
-                          child: Transform.rotate(
-                            angle: -0.25,
-                            child: Text(
-                              '!!',
-                              style: TextStyle(
-                                fontSize: 26,
-                                fontWeight: FontWeight.bold,
-                                color: primaryColor,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
+                    // Hero (pesawat kertas dan aksen sudah ada di gambar)
+                    Image.asset(
+                      'assets/images/hero_students.png',
+                      width: double.infinity,
+                      height: 240,
+                      fit: BoxFit.cover,
                     ),
 
                     // Kartu putih melengkung menumpuk hero
