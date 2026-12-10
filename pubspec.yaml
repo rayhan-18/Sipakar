@@ -65,6 +65,7 @@ flutter:
     - assets/images/achievement.png
     - assets/images/banner_beasiswa.png
     - assets/images/banner_kampus.png
+    - assets/images/beasiswa_building.png
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
