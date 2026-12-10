@@ -8,6 +8,8 @@ import 'package:sipakar/screens/campus_screen.dart';
 
 // Carousel banner di dashboard: 3 slide, geser otomatis tiap 5 detik,
 // slide berikutnya sedikit mengintip dari tepi kanan.
+// Setiap slide memakai gambar banner (banner_student, banner_beasiswa,
+// banner_kampus) di sisi kanan.
 class BannerCarousel extends StatefulWidget {
   const BannerCarousel({super.key});
 
@@ -51,7 +53,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
       mainAxisSize: MainAxisSize.min,
       children: [
         SizedBox(
-          height: 300,
+          height: 240,
           child: PageView(
             controller: _pageController,
             onPageChanged: (index) {
@@ -79,7 +81,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
                 // Gambar di kanan, di-clip mengikuti sudut slide.
                 rightChild: SizedBox(
                   width: 120,
-                  height: 300,
+                  height: 240,
                   child: Image.asset(
                     'assets/images/banner_student.png',
                     fit: BoxFit.cover,
@@ -102,12 +104,12 @@ class _BannerCarouselState extends State<BannerCarousel> {
                     slideRoute(const ScholarshipScreen()),
                   );
                 },
-                rightChild: Opacity(
-                  opacity: 0.9,
-                  child: Icon(
-                    Icons.workspace_premium,
-                    color: Colors.white,
-                    size: 110,
+                rightChild: SizedBox(
+                  width: 120,
+                  height: 240,
+                  child: Image.asset(
+                    'assets/images/banner_beasiswa.png',
+                    fit: BoxFit.cover,
                   ),
                 ),
               ),
@@ -127,12 +129,12 @@ class _BannerCarouselState extends State<BannerCarousel> {
                     slideRoute(const CampusScreen()),
                   );
                 },
-                rightChild: Opacity(
-                  opacity: 0.9,
-                  child: Icon(
-                    Icons.school,
-                    color: Colors.white,
-                    size: 110,
+                rightChild: SizedBox(
+                  width: 120,
+                  height: 240,
+                  child: Image.asset(
+                    'assets/images/banner_kampus.png',
+                    fit: BoxFit.cover,
                   ),
                 ),
               ),
@@ -162,7 +164,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
   }
 
   // Satu slide banner: gradient, lingkaran dekoratif, teks di kiri,
-  // gambar/ikon besar di kanan.
+  // gambar banner di kanan.
   Widget _buildSlide({
     required Gradient gradient,
     required String title,
@@ -220,7 +222,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               color: Colors.white,
-                              fontSize: 18,
+                              fontSize: 20,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -236,24 +238,52 @@ class _BannerCarouselState extends State<BannerCarousel> {
                             ),
                           ),
                           const SizedBox(height: 12),
-                          ElevatedButton(
-                            onPressed: onButtonPressed,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.white,
-                              foregroundColor: _primary,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 10,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
+                          // Tombol putih (pill) + panah.
+                          Container(
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(20),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.15),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
                             ),
-                            child: Text(
-                              buttonLabel,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.bold,
+                            child: Material(
+                              color: Colors.transparent,
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(20),
+                                onTap: onButtonPressed,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 10,
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Flexible(
+                                        child: Text(
+                                          buttonLabel,
+                                          maxLines: 2,
+                                          style: const TextStyle(
+                                            color: _primary,
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      const Icon(
+                                        Icons.arrow_forward,
+                                        color: _primary,
+                                        size: 16,
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ),
                             ),
                           ),
@@ -261,7 +291,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
                       ),
                     ),
                   ),
-                  // Gambar/ikon besar di kanan.
+                  // Gambar banner di kanan.
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: rightChild,

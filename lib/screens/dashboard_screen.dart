@@ -16,9 +16,56 @@ class DashboardScreen extends StatelessWidget {
 
   final Color primaryColor = const Color(0xFF3157C8);
   final Color backgroundColor = const Color(0xFFF5F6FF);
+  final Color darkNavy = const Color(0xFF1B2A52);
+  final Color subtitleGrey = const Color(0xFF5A6478);
+  final Color badgeColor = const Color(0xFFEAF1FF);
 
   void _bukaHalaman(BuildContext context, Widget halaman) {
     Navigator.push(context, slideRoute(halaman));
+  }
+
+  // Aksen garis biru miring di kanan sapaan.
+  Widget _accentLine(double height) {
+    return Transform.rotate(
+      angle: -0.45,
+      child: Container(
+        width: 4,
+        height: height,
+        decoration: BoxDecoration(
+          color: primaryColor,
+          borderRadius: BorderRadius.circular(2),
+        ),
+      ),
+    );
+  }
+
+  // Judul seksi dengan garis biru di kiri.
+  Widget _sectionHeader(String title, {Widget? trailing}) {
+    return Row(
+      children: [
+        Container(
+          width: 4,
+          height: 24,
+          decoration: BoxDecoration(
+            color: primaryColor,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Text(
+          title,
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+            color: darkNavy,
+          ),
+        ),
+        if (trailing != null) ...[
+          const Spacer(),
+          trailing,
+        ],
+      ],
+    );
   }
 
   Widget menuCard(
@@ -30,46 +77,67 @@ class DashboardScreen extends StatelessWidget {
   ) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(20),
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.grey.shade200),
+          borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
+              color: Colors.black.withValues(alpha: 0.06),
+              blurRadius: 16,
+              offset: const Offset(0, 6),
             ),
           ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Ikon di dalam kotak berwarna primary muda
+            // Ikon di dalam kotak biru muda.
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: primaryColor.withValues(alpha: 0.1),
+                color: badgeColor,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(icon, color: primaryColor, size: 28),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
             Text(
               title,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+                color: darkNavy,
+              ),
             ),
             const SizedBox(height: 6),
             Text(
               description,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+              style: TextStyle(fontSize: 12, color: subtitleGrey),
+            ),
+            const Spacer(),
+            // Tombol panah di kanan bawah.
+            Align(
+              alignment: Alignment.centerRight,
+              child: Container(
+                width: 36,
+                height: 36,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFEAF1FF),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.arrow_forward,
+                  color: primaryColor,
+                  size: 20,
+                ),
+              ),
             ),
           ],
         ),
@@ -83,215 +151,400 @@ class DashboardScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: backgroundColor,
-
-      body: SafeArea(
-        child: CenteredContent(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Header
-                Row(
-                  children: [
-                    Icon(Icons.school, color: primaryColor, size: 35),
-                    const SizedBox(width: 10),
-
-                    Text(
-                      'NEXTSTEP',
-                      style: TextStyle(
-                        fontSize: 23,
-                        fontWeight: FontWeight.bold,
-                        color: primaryColor,
-                      ),
-                    ),
-
-                    const Spacer(),
-
-                    IconButton(
-                      onPressed: () {
-                        Navigator.pushReplacement(
-                          context,
-                          slideRoute(const LoginScreen()),
-                        );
-                      },
-                      icon: const Icon(Icons.logout),
-                      tooltip: 'Logout',
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 30),
-
-                // Sapaan pengguna
-                Text(
-                  'Halo, $nama!',
-                  style: const TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-
-                const SizedBox(height: 8),
-
-                Text(
-                  'Siap menentukan langkah terbaik untuk masa depanmu?',
-                  style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
-                ),
-
-                const SizedBox(height: 25),
-
-                // Banner carousel (swipeable, 3 slide, auto-slide 5 detik)
-                const BannerCarousel(),
-
-                const SizedBox(height: 30),
-
-                // Menu utama
-                const Text(
-                  'Menu Utama',
-                  style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
-                ),
-
-                const SizedBox(height: 15),
-
-                GridView.count(
-                  crossAxisCount: 2,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  crossAxisSpacing: 12,
-                  mainAxisSpacing: 12,
-                  childAspectRatio: 0.85,
-                  children: [
-                    menuCard(
-                      context,
-                      Icons.assignment_outlined,
-                      'Input Data Siswa',
-                      'Lengkapi empat variabel penilaian.',
-                      () => _bukaHalaman(context, const InputDataScreen()),
-                    ),
-
-                    menuCard(
-                      context,
-                      Icons.analytics_outlined,
-                      'Hasil Analisis',
-                      'Lihat persentase rekomendasi masa depan.',
-                      () => _bukaHalaman(
-                        context,
-                        const ResultScreen(input: sampleStudentInput),
-                      ),
-                    ),
-
-                    menuCard(
-                      context,
-                      Icons.school_outlined,
-                      'Rekomendasi Kampus',
-                      'Temukan kampus yang sesuai.',
-                      () => _bukaHalaman(context, const CampusScreen()),
-                    ),
-
-                    menuCard(
-                      context,
-                      Icons.workspace_premium_outlined,
-                      'Rekomendasi Beasiswa',
-                      'Temukan peluang bantuan pendidikan.',
-                      () => _bukaHalaman(context, const ScholarshipScreen()),
-                    ),
-
-                    menuCard(
-                      context,
-                      Icons.history_outlined,
-                      'Riwayat Penilaian',
-                      'Lihat hasil penilaianmu sebelumnya.',
-                      () => _bukaHalaman(context, const HistoryScreen()),
-                    ),
-
-                    menuCard(
-                      context,
-                      Icons.storage_outlined,
-                      'Data Master',
-                      'Kelola data kampus, prodi, dan beasiswa.',
-                      () => _bukaHalaman(context, const MasterDataScreen()),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 30),
-
-                // Riwayat analisis
-                const Text(
-                  'Riwayat Analisis',
-                  style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
-                ),
-
-                const SizedBox(height: 15),
-
-                InkWell(
-                  onTap: () => _bukaHalaman(context, const HistoryScreen()),
-                  borderRadius: BorderRadius.circular(16),
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: Colors.grey.shade200),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.05),
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      children: [
-                        Icon(
-                          Icons.history,
-                          size: 40,
-                          color: Colors.grey.shade400,
-                        ),
-
-                        const SizedBox(height: 10),
-
-                        const Text(
-                          'Belum Ada Riwayat Analisis',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14,
-                          ),
-                        ),
-
-                        const SizedBox(height: 5),
-
-                        Text(
-                          'Hasil analisis yang kamu lakukan nantinya '
-                          'akan ditampilkan di sini.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.grey.shade600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 25),
-
-                Center(
-                  child: Text(
-                    'NEXTSTEP - Your Future Starts Here',
-                    style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
-                  ),
-                ),
-
-                const SizedBox(height: 15),
-              ],
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          // Latar gradasi biru muda.
+          Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xFFDEE9FF), Color(0xFFF5F6FF)],
+              ),
             ),
           ),
-        ),
+
+          // Blob biru kanan atas.
+          Positioned(
+            top: -90,
+            right: -90,
+            child: Container(
+              width: 260,
+              height: 260,
+              decoration: BoxDecoration(
+                color: primaryColor.withValues(alpha: 0.28),
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+
+          // Gelombang biru bawah (ombak).
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: 100,
+            child: ClipPath(
+              clipper: _BottomWaveClipper(),
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      primaryColor.withValues(alpha: 0.32),
+                      primaryColor.withValues(alpha: 0.20),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+          // Watermark topi wisuda kanan bawah.
+          Positioned(
+            bottom: 8,
+            right: 12,
+            child: Icon(
+              Icons.school,
+              size: 140,
+              color: Colors.white.withValues(alpha: 0.30),
+            ),
+          ),
+
+          // Konten.
+          SafeArea(
+            child: CenteredContent(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Header: logo + tombol logout.
+                    Row(
+                      children: [
+                        Container(
+                          width: 54,
+                          height: 54,
+                          decoration: BoxDecoration(
+                            color: primaryColor,
+                            borderRadius: BorderRadius.circular(18),
+                            boxShadow: [
+                              BoxShadow(
+                                color: primaryColor.withValues(alpha: 0.30),
+                                blurRadius: 14,
+                                offset: const Offset(0, 6),
+                              ),
+                            ],
+                          ),
+                          child: const Icon(
+                            Icons.school,
+                            color: Colors.white,
+                            size: 34,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'NEXTSTEP',
+                              style: TextStyle(
+                                fontSize: 28,
+                                fontWeight: FontWeight.bold,
+                                color: primaryColor,
+                              ),
+                            ),
+                            const Text(
+                              'Your Future Starts Here',
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: Colors.grey,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const Spacer(),
+                        // Tombol logout (kotak putih).
+                        Container(
+                          width: 48,
+                          height: 48,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(16),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.08),
+                                blurRadius: 12,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: Material(
+                            color: Colors.transparent,
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(16),
+                              onTap: () {
+                                Navigator.pushReplacement(
+                                  context,
+                                  slideRoute(const LoginScreen()),
+                                );
+                              },
+                              child: Icon(
+                                Icons.logout,
+                                color: primaryColor,
+                                size: 24,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    // Sapaan pengguna + aksen garis biru.
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Halo, $nama!',
+                            style: TextStyle(
+                              fontSize: 28,
+                              fontWeight: FontWeight.bold,
+                              color: darkNavy,
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _accentLine(12),
+                              const SizedBox(width: 5),
+                              _accentLine(18),
+                              const SizedBox(width: 5),
+                              _accentLine(12),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 8),
+
+                    Text(
+                      'Siap menentukan langkah terbaik untuk masa depanmu?',
+                      style: TextStyle(fontSize: 15, color: subtitleGrey),
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    // Banner carousel (swipeable, 3 slide, auto-slide 5 detik).
+                    const BannerCarousel(),
+
+                    const SizedBox(height: 28),
+
+                    // Menu utama.
+                    _sectionHeader(
+                      'Menu Utama',
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'Lihat Semua',
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: primaryColor,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          Icon(
+                            Icons.chevron_right,
+                            color: primaryColor,
+                            size: 20,
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    GridView.count(
+                      crossAxisCount: 2,
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      crossAxisSpacing: 12,
+                      mainAxisSpacing: 12,
+                      childAspectRatio: 0.78,
+                      children: [
+                        menuCard(
+                          context,
+                          Icons.assignment_outlined,
+                          'Input Data Siswa',
+                          'Lengkapi empat variabel penilaian.',
+                          () => _bukaHalaman(context, const InputDataScreen()),
+                        ),
+
+                        menuCard(
+                          context,
+                          Icons.analytics_outlined,
+                          'Hasil Analisis',
+                          'Lihat persentase rekomendasi masa depan.',
+                          () => _bukaHalaman(
+                            context,
+                            const ResultScreen(input: sampleStudentInput),
+                          ),
+                        ),
+
+                        menuCard(
+                          context,
+                          Icons.school_outlined,
+                          'Rekomendasi Kampus',
+                          'Temukan kampus yang sesuai.',
+                          () => _bukaHalaman(context, const CampusScreen()),
+                        ),
+
+                        menuCard(
+                          context,
+                          Icons.workspace_premium_outlined,
+                          'Rekomendasi Beasiswa',
+                          'Temukan peluang bantuan pendidikan.',
+                          () => _bukaHalaman(
+                            context,
+                            const ScholarshipScreen(),
+                          ),
+                        ),
+
+                        menuCard(
+                          context,
+                          Icons.history_outlined,
+                          'Riwayat Penilaian',
+                          'Lihat hasil penilaianmu sebelumnya.',
+                          () => _bukaHalaman(context, const HistoryScreen()),
+                        ),
+
+                        menuCard(
+                          context,
+                          Icons.storage_outlined,
+                          'Data Master',
+                          'Kelola data kampus, prodi, dan beasiswa.',
+                          () => _bukaHalaman(
+                            context,
+                            const MasterDataScreen(),
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 28),
+
+                    // Riwayat analisis.
+                    _sectionHeader('Riwayat Analisis'),
+
+                    const SizedBox(height: 16),
+
+                    InkWell(
+                      onTap: () =>
+                          _bukaHalaman(context, const HistoryScreen()),
+                      borderRadius: BorderRadius.circular(20),
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(20),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.06),
+                              blurRadius: 16,
+                              offset: const Offset(0, 6),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          children: [
+                            Icon(
+                              Icons.history,
+                              size: 40,
+                              color: Colors.grey.shade400,
+                            ),
+
+                            const SizedBox(height: 10),
+
+                            const Text(
+                              'Belum Ada Riwayat Analisis',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14,
+                              ),
+                            ),
+
+                            const SizedBox(height: 5),
+
+                            Text(
+                              'Hasil analisis yang kamu lakukan nantinya '
+                              'akan ditampilkan di sini.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Colors.grey.shade600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    Center(
+                      child: Text(
+                        'NEXTSTEP - Your Future Starts Here',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey.shade500,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
+}
+
+// Pemotong gelombang untuk ornamen ombak di bawah layar (sama seperti login).
+class _BottomWaveClipper extends CustomClipper<Path> {
+  @override
+  Path getClip(Size size) {
+    final path = Path();
+    path.moveTo(0, size.height * 0.7);
+    path.quadraticBezierTo(
+      size.width * 0.25,
+      size.height * 0.3,
+      size.width * 0.5,
+      size.height * 0.55,
+    );
+    path.quadraticBezierTo(
+      size.width * 0.75,
+      size.height * 0.9,
+      size.width,
+      size.height * 0.6,
+    );
+    path.lineTo(size.width, size.height);
+    path.lineTo(0, size.height);
+    path.close();
+    return path;
+  }
+
+  @override
+  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
 }
