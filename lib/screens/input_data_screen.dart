@@ -60,14 +60,9 @@ class _InputDataScreenState extends State<InputDataScreen> {
 
   final Color primaryColor = const Color(0xFF3157C8);
   final Color backgroundColor = const Color(0xFFF5F6FF);
-
-  static const List<String> _legendaSkala = [
-    '1 Sangat Tidak Setuju',
-    '2 Tidak Setuju',
-    '3 Netral',
-    '4 Setuju',
-    '5 Sangat Setuju',
-  ];
+  final Color darkNavy = const Color(0xFF1B2A52);
+  final Color badgeColor = const Color(0xFFEAF1FF);
+  final Color fieldColor = const Color(0xFFF0F3FF);
 
   double? _parseRupiah(String text) {
     final bersih = text.replaceAll('.', '').replaceAll(',', '').replaceAll(' ', '').trim();
@@ -200,18 +195,164 @@ class _InputDataScreenState extends State<InputDataScreen> {
     super.dispose();
   }
 
-  Widget _label(String text) {
-    return Text(
-      text,
-      style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
+  // Header biru gradasi dengan sudut bawah membulat, tombol kembali,
+  // judul, dan tombol beranda (sesuai mockup).
+  Widget _header() {
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          colors: [Color(0xFF2F6BFF), Color(0xFF3157C8)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
+      ),
+      child: Stack(
+        children: [
+          // Lingkaran dekoratif kanan atas.
+          Positioned(
+            top: -70,
+            right: -70,
+            child: Container(
+              width: 180,
+              height: 180,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.08),
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+          SafeArea(
+            top: true,
+            bottom: false,
+            child: SizedBox(
+              height: 56,
+              child: Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.arrow_back, color: Colors.white),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                  const Expanded(
+                    child: Text(
+                      'Input Data Siswa',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.home, color: Colors.white),
+                    tooltip: 'Beranda',
+                    onPressed: () {
+                      Navigator.pushAndRemoveUntil(
+                        context,
+                        slideRoute(const DashboardScreen()),
+                        (route) => false,
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
-  Widget _textField(
+  // Kartu seksi putih: badge lingkaran biru muda + garis vertikal + judul.
+  Widget _sectionCard({
+    required IconData icon,
+    required String title,
+    Widget? trailing,
+    required List<Widget> children,
+  }) {
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    color: badgeColor,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, color: primaryColor, size: 26),
+                ),
+                const SizedBox(width: 12),
+                Container(
+                  width: 1,
+                  height: 44,
+                  color: const Color(0xFFE0E0E0),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: darkNavy,
+                    ),
+                  ),
+                ),
+                if (trailing != null) trailing,
+              ],
+            ),
+            const SizedBox(height: 16),
+            ...children,
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Label field: ikon + teks.
+  Widget _fieldLabel(IconData icon, String text) {
+    return Row(
+      children: [
+        Icon(icon, color: primaryColor, size: 18),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            text,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              color: darkNavy,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // Kotak input abu-abu muda (sesuai mockup).
+  Widget _input(
     TextEditingController controller, {
     String? hint,
     TextInputType keyboardType = TextInputType.text,
-    IconData? icon,
     List<TextInputFormatter>? inputFormatters,
   }) {
     return TextField(
@@ -220,9 +361,10 @@ class _InputDataScreenState extends State<InputDataScreen> {
       inputFormatters: inputFormatters,
       decoration: InputDecoration(
         hintText: hint,
-        prefixIcon: icon == null ? null : Icon(icon),
         filled: true,
-        fillColor: Colors.white,
+        fillColor: fieldColor,
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,
@@ -235,138 +377,157 @@ class _InputDataScreenState extends State<InputDataScreen> {
     );
   }
 
-  Widget _sectionCard({
+  // Satu kolom field: label di atas, kotak input di bawah.
+  Widget _fieldColumn({
     required IconData icon,
-    required String title,
-    required List<Widget> children,
+    required String label,
+    required TextEditingController controller,
+    String? hint,
+    TextInputType keyboardType = TextInputType.text,
+    List<TextInputFormatter>? inputFormatters,
   }) {
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            decoration: BoxDecoration(
-              color: primaryColor.withValues(alpha: 0.08),
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(16),
-                topRight: Radius.circular(16),
-              ),
-            ),
-            child: Row(
-              children: [
-                Icon(icon, color: primaryColor, size: 20),
-                const SizedBox(width: 8),
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: primaryColor,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: children,
-            ),
-          ),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _fieldLabel(icon, label),
+        const SizedBox(height: 8),
+        _input(
+          controller,
+          hint: hint,
+          keyboardType: keyboardType,
+          inputFormatters: inputFormatters,
+        ),
+      ],
     );
   }
 
-  Widget _pilihanChip({
+  // Baris data (Kartu A): ikon + label + ":" + kotak input.
+  Widget _dataRow({
+    required IconData icon,
     required String label,
-    required bool selected,
-    required VoidCallback onSelected,
+    required TextEditingController controller,
+    required String hint,
   }) {
-    return ChoiceChip(
-      label: Text(
-        label,
-        style: TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.bold,
-          color: selected ? Colors.white : primaryColor,
+    return Row(
+      children: [
+        Icon(icon, color: primaryColor, size: 20),
+        const SizedBox(width: 10),
+        SizedBox(
+          width: 100,
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              color: darkNavy,
+            ),
+          ),
+        ),
+        Text(
+          ':',
+          style: TextStyle(fontSize: 14, color: Colors.grey.shade500),
+        ),
+        const SizedBox(width: 8),
+        Expanded(child: _input(controller, hint: hint)),
+      ],
+    );
+  }
+
+  // Progress kuesioner: "x / 15" + bar.
+  Widget _progressKuesioner() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Text(
+          '$_jumlahTerjawab / 15',
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.bold,
+            color: darkNavy,
+          ),
+        ),
+        const SizedBox(height: 4),
+        SizedBox(
+          width: 80,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(3),
+            child: LinearProgressIndicator(
+              value: _jumlahTerjawab / 15,
+              backgroundColor: const Color(0xFFE0E7F5),
+              valueColor: AlwaysStoppedAnimation<Color>(primaryColor),
+              minHeight: 6,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // Tombol pill 1-5 untuk kuesioner Likert (sesuai mockup).
+  Widget _pillButton({
+    required int nilai,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(10),
+        child: Container(
+          height: 38,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: selected ? primaryColor : Colors.white,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: selected ? primaryColor : const Color(0xFFD0D7E8),
+            ),
+          ),
+          child: Text(
+            '$nilai',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              color: selected ? Colors.white : darkNavy,
+            ),
+          ),
         ),
       ),
-      selected: selected,
-      selectedColor: primaryColor,
-      backgroundColor: Colors.white,
-      side: BorderSide(color: primaryColor),
-      onSelected: (_) => onSelected(),
     );
   }
 
   Widget _pernyataanMinat(int nomor, String pernyataan) {
     final index = nomor - 1;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.only(bottom: 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 26,
-                height: 26,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: primaryColor.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  '$nomor',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                    color: primaryColor,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  pernyataan,
-                  style: const TextStyle(fontSize: 14, height: 1.4),
-                ),
-              ),
-            ],
+          Text(
+            pernyataan,
+            style: TextStyle(
+              fontSize: 14,
+              height: 1.4,
+              fontWeight: FontWeight.w500,
+              color: darkNavy,
+            ),
           ),
           const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            children: List.generate(5, (i) {
-              final nilai = i + 1;
-              return _pilihanChip(
-                label: '$nilai',
-                selected: jawabanMinat[index] == nilai,
-                onSelected: () {
-                  setState(() {
-                    jawabanMinat[index] = nilai;
-                  });
-                },
-              );
-            }),
+          Row(
+            children: [
+              for (int i = 0; i < 5; i++) ...[
+                if (i > 0) const SizedBox(width: 8),
+                _pillButton(
+                  nilai: i + 1,
+                  selected: jawabanMinat[index] == i + 1,
+                  onTap: () {
+                    setState(() {
+                      jawabanMinat[index] = i + 1;
+                    });
+                  },
+                ),
+              ],
+            ],
           ),
         ],
       ),
@@ -382,7 +543,7 @@ class _InputDataScreenState extends State<InputDataScreen> {
           style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.bold,
-            color: primaryColor,
+            color: darkNavy,
           ),
         ),
         const SizedBox(height: 12),
@@ -393,319 +554,344 @@ class _InputDataScreenState extends State<InputDataScreen> {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: backgroundColor,
-
-      appBar: AppBar(
-        title: const Text('Input Data Siswa'),
-        backgroundColor: primaryColor,
-        foregroundColor: Colors.white,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.home),
-            tooltip: 'Beranda',
-            onPressed: () {
-              Navigator.pushAndRemoveUntil(
-                context,
-                slideRoute(const DashboardScreen()),
-                (route) => false,
-              );
-            },
-          ),
-        ],
-      ),
-
-      body: SafeArea(
-        child: CenteredContent(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // A. Data Siswa
-                _sectionCard(
-                  icon: Icons.person_outline,
-                  title: 'A. Data Siswa',
-                  children: [
-                    _label('Nama Lengkap'),
-                    const SizedBox(height: 8),
-                    _textField(
-                      namaController,
-                      hint: 'Masukkan nama lengkap',
-                      icon: Icons.person_outline,
-                    ),
-                    const SizedBox(height: 14),
-                    _label('Kelas'),
-                    const SizedBox(height: 8),
-                    _textField(
-                      kelasController,
-                      hint: 'Contoh: XII RPL 1',
-                      icon: Icons.class_outlined,
-                    ),
-                    const SizedBox(height: 14),
-                    _label('Sekolah'),
-                    const SizedBox(height: 8),
-                    _textField(
-                      sekolahController,
-                      hint: 'Masukkan nama sekolah',
-                      icon: Icons.school_outlined,
-                    ),
-                  ],
+  // Kontrol segmented 2 pilihan (sesuai mockup: yang dipilih biru penuh).
+  Widget _segmented({
+    required List<String> options,
+    required String selected,
+    required ValueChanged<String> onChanged,
+  }) {
+    return Row(
+      children: [
+        for (int i = 0; i < options.length; i++) ...[
+          if (i > 0) const SizedBox(width: 8),
+          Expanded(
+            child: InkWell(
+              onTap: () => onChanged(options[i]),
+              borderRadius: BorderRadius.circular(12),
+              child: Container(
+                height: 46,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: options[i] == selected
+                      ? primaryColor
+                      : fieldColor,
+                  borderRadius: BorderRadius.circular(12),
                 ),
-
-                const SizedBox(height: 16),
-
-                // B. Kuesioner Minat
-                _sectionCard(
-                  icon: Icons.psychology_outlined,
-                  title: 'B. Kuesioner Minat',
-                  children: [
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: backgroundColor,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: _legendaSkala
-                            .map(
-                              (item) => Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 2),
-                                child: Text(
-                                  item,
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    color: Colors.grey.shade700,
-                                  ),
-                                ),
-                              ),
-                            )
-                            .toList(),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: primaryColor.withValues(alpha: 0.08),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        _teksRataRataMinat,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          color: primaryColor,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    _kelompokKuesioner(
-                      'A. Keinginan untuk berprestasi',
-                      const [
-                        'Saya berusaha meraih prestasi belajar yang tinggi agar lebih mudah diterima di perguruan tinggi.',
-                        'Saya mempunyai target belajar sampai ke perguruan tinggi karena hal itu merupakan prestasi tersendiri.',
-                        'Saya belajar lebih giat, termasuk mengikuti bimbingan/les persiapan seleksi masuk perguruan tinggi.',
-                        'Saya mengembangkan kemampuan non-akademik untuk menunjang prestasi saya.',
-                      ],
-                      1,
-                    ),
-                    const SizedBox(height: 8),
-                    _kelompokKuesioner(
-                      'B. Keinginan untuk mencapai cita-cita',
-                      const [
-                        'Saya yakin melanjutkan pendidikan ke perguruan tinggi akan memudahkan saya mencapai cita-cita.',
-                        'Saya memilih jurusan di perguruan tinggi yang sesuai dengan cita-cita saya.',
-                        'Saya mempersiapkan diri untuk mengikuti seleksi masuk perguruan tinggi.',
-                        'Saya mengikuti berbagai try out seleksi masuk perguruan tinggi.',
-                      ],
-                      5,
-                    ),
-                    const SizedBox(height: 8),
-                    _kelompokKuesioner(
-                      'C. Adanya perasaan senang',
-                      const [
-                        'Saya merasa senang bila diterima di perguruan tinggi pada jurusan yang saya inginkan.',
-                        'Saya senang mengikuti kegiatan sosialisasi dari perguruan tinggi.',
-                        'Saya senang berdiskusi tentang perguruan tinggi dengan orang tua dan teman-teman.',
-                      ],
-                      9,
-                    ),
-                    const SizedBox(height: 8),
-                    _kelompokKuesioner(
-                      'D. Ketertarikan terhadap informasi perguruan tinggi',
-                      const [
-                        'Saya tertarik mencari informasi tentang tata cara masuk perguruan tinggi.',
-                        'Saya tertarik mencari informasi tentang peluang masuk jurusan yang saya inginkan di perguruan tinggi.',
-                        'Saya mengikuti perkembangan informasi tentang pendidikan di perguruan tinggi.',
-                        'Saya mengikuti expo perguruan tinggi untuk mengetahui karakteristik perguruan tinggi.',
-                      ],
-                      12,
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 16),
-
-                // C. Data Penilaian
-                _sectionCard(
-                  icon: Icons.assignment_outlined,
-                  title: 'C. Data Penilaian',
-                  children: [
-                    _label('Nilai Raport'),
-                    const SizedBox(height: 8),
-                    _textField(
-                      nilaiController,
-                      hint: 'Contoh: 85',
-                      keyboardType: TextInputType.number,
-                      icon: Icons.grade_outlined,
-                    ),
-                    const SizedBox(height: 14),
-                    _label('Pendapatan Gabungan Orang Tua (Rp/bulan)'),
-                    const SizedBox(height: 8),
-                    _textField(
-                      pendapatanController,
-                      hint: 'Contoh: 3.500.000',
-                      keyboardType: TextInputType.number,
-                      icon: Icons.money_outlined,
-                      inputFormatters: [_RupiahTextInputFormatter()],
-                    ),
-                    const SizedBox(height: 14),
-                    _label('Jumlah Tanggungan'),
-                    const SizedBox(height: 8),
-                    _textField(
-                      tanggunganController,
-                      hint: 'Contoh: 5',
-                      keyboardType: TextInputType.number,
-                      icon: Icons.group_outlined,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Jumlah anak yang masih menjadi tanggungan orang tua (termasuk kamu).',
-                      style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 16),
-
-                // D. Data Pendukung
-                _sectionCard(
-                  icon: Icons.info_outline,
-                  title: 'D. Data Pendukung',
-                  children: [
-                    _label('Jurusan/Program Studi Diminati'),
-                    const SizedBox(height: 8),
-                    _textField(
-                      jurusanController,
-                      hint: 'Contoh: Sistem Informasi',
-                      icon: Icons.school_outlined,
-                    ),
-                    const SizedBox(height: 14),
-                    _label('Domisili'),
-                    const SizedBox(height: 8),
-                    _textField(
-                      domisiliController,
-                      hint: 'Contoh: Tangerang',
-                      icon: Icons.location_on_outlined,
-                    ),
-                    const SizedBox(height: 14),
-                    _label('Kemampuan Biaya per Semester (Rp)'),
-                    const SizedBox(height: 8),
-                    _textField(
-                      biayaController,
-                      hint: 'Contoh: 5.000.000',
-                      keyboardType: TextInputType.number,
-                      icon: Icons.money_outlined,
-                      inputFormatters: [_RupiahTextInputFormatter()],
-                    ),
-                    const SizedBox(height: 14),
-                    _label('Pilihan Kuliah'),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      children: [
-                        _pilihanChip(
-                          label: 'Reguler',
-                          selected: pilihanJadwal == 'reguler',
-                          onSelected: () {
-                            setState(() {
-                              pilihanJadwal = 'reguler';
-                            });
-                          },
-                        ),
-                        _pilihanChip(
-                          label: 'Fleksibel',
-                          selected: pilihanJadwal == 'fleksibel',
-                          onSelected: () {
-                            setState(() {
-                              pilihanJadwal = 'fleksibel';
-                            });
-                          },
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    _label('Kesediaan Kuliah Sambil Kerja'),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      children: [
-                        _pilihanChip(
-                          label: 'Ya',
-                          selected: bersediaKsk == true,
-                          onSelected: () {
-                            setState(() {
-                              bersediaKsk = true;
-                            });
-                          },
-                        ),
-                        _pilihanChip(
-                          label: 'Tidak',
-                          selected: bersediaKsk == false,
-                          onSelected: () {
-                            setState(() {
-                              bersediaKsk = false;
-                            });
-                          },
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 24),
-
-                // Tombol lihat hasil
-                SizedBox(
-                  width: double.infinity,
-                  height: 52,
-                  child: ElevatedButton(
-                    onPressed: _lihatHasil,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: primaryColor,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    child: const Text(
-                      'LIHAT HASIL ANALISIS',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                    ),
+                child: Text(
+                  options[i],
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color:
+                        options[i] == selected ? Colors.white : darkNavy,
                   ),
                 ),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
 
-                const SizedBox(height: 15),
+  // Tombol bawah gradasi biru (sesuai mockup), selalu terlihat.
+  Widget _bottomButton() {
+    return Container(
+      color: backgroundColor,
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+      child: Container(
+        height: 56,
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [Color(0xFF2F6BFF), Color(0xFF3157C8)],
+          ),
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: primaryColor.withValues(alpha: 0.35),
+              blurRadius: 16,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: _lihatHasil,
+            child: const Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  'LIHAT HASIL ANALISIS',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+                SizedBox(width: 8),
+                Icon(Icons.arrow_forward, color: Colors.white, size: 20),
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: backgroundColor,
+      body: Column(
+        children: [
+          _header(),
+          Expanded(
+            child: CenteredContent(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // A. Data Siswa
+                    _sectionCard(
+                      icon: Icons.person_outline,
+                      title: 'A. Data Siswa',
+                      children: [
+                        _dataRow(
+                          icon: Icons.person_outline,
+                          label: 'Nama Lengkap',
+                          controller: namaController,
+                          hint: 'Andi Pratama',
+                        ),
+                        const SizedBox(height: 12),
+                        _dataRow(
+                          icon: Icons.menu_book_outlined,
+                          label: 'Kelas',
+                          controller: kelasController,
+                          hint: 'XII IPA 1',
+                        ),
+                        const SizedBox(height: 12),
+                        _dataRow(
+                          icon: Icons.school_outlined,
+                          label: 'Sekolah',
+                          controller: sekolahController,
+                          hint: 'SMAN 1 Jakarta',
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    // B. Kuesioner Minat
+                    _sectionCard(
+                      icon: Icons.assignment_outlined,
+                      title: 'B. Kuesioner Minat',
+                      trailing: _progressKuesioner(),
+                      children: [
+                        Text(
+                          'Skala: 1 = Sangat Tidak Setuju, 2 = Tidak Setuju, '
+                          '3 = Netral, 4 = Setuju, 5 = Sangat Setuju',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey.shade600,
+                            height: 1.5,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: primaryColor.withValues(alpha: 0.08),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            _teksRataRataMinat,
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: primaryColor,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        _kelompokKuesioner(
+                          'A. Keinginan untuk berprestasi',
+                          const [
+                            'Saya berusaha meraih prestasi belajar yang tinggi agar lebih mudah diterima di perguruan tinggi.',
+                            'Saya mempunyai target belajar sampai ke perguruan tinggi karena hal itu merupakan prestasi tersendiri.',
+                            'Saya belajar lebih giat, termasuk mengikuti bimbingan/les persiapan seleksi masuk perguruan tinggi.',
+                            'Saya mengembangkan kemampuan non-akademik untuk menunjang prestasi saya.',
+                          ],
+                          1,
+                        ),
+                        const SizedBox(height: 8),
+                        _kelompokKuesioner(
+                          'B. Keinginan untuk mencapai cita-cita',
+                          const [
+                            'Saya yakin melanjutkan pendidikan ke perguruan tinggi akan memudahkan saya mencapai cita-cita.',
+                            'Saya memilih jurusan di perguruan tinggi yang sesuai dengan cita-cita saya.',
+                            'Saya mempersiapkan diri untuk mengikuti seleksi masuk perguruan tinggi.',
+                            'Saya mengikuti berbagai try out seleksi masuk perguruan tinggi.',
+                          ],
+                          5,
+                        ),
+                        const SizedBox(height: 8),
+                        _kelompokKuesioner(
+                          'C. Adanya perasaan senang',
+                          const [
+                            'Saya merasa senang bila diterima di perguruan tinggi pada jurusan yang saya inginkan.',
+                            'Saya senang mengikuti kegiatan sosialisasi dari perguruan tinggi.',
+                            'Saya senang berdiskusi tentang perguruan tinggi dengan orang tua dan teman-teman.',
+                          ],
+                          9,
+                        ),
+                        const SizedBox(height: 8),
+                        _kelompokKuesioner(
+                          'D. Ketertarikan terhadap informasi perguruan tinggi',
+                          const [
+                            'Saya tertarik mencari informasi tentang tata cara masuk perguruan tinggi.',
+                            'Saya tertarik mencari informasi tentang peluang masuk jurusan yang saya inginkan di perguruan tinggi.',
+                            'Saya mengikuti perkembangan informasi tentang pendidikan di perguruan tinggi.',
+                            'Saya mengikuti expo perguruan tinggi untuk mengetahui karakteristik perguruan tinggi.',
+                          ],
+                          12,
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    // C. Data Penilaian
+                    _sectionCard(
+                      icon: Icons.school_outlined,
+                      title: 'C. Data Penilaian',
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _fieldColumn(
+                                icon: Icons.bar_chart_outlined,
+                                label: 'Nilai Rapor',
+                                controller: nilaiController,
+                                hint: '89.50',
+                                keyboardType: TextInputType.number,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: _fieldColumn(
+                                icon: Icons.group_outlined,
+                                label: 'Jumlah Tanggungan',
+                                controller: tanggunganController,
+                                hint: '5',
+                                keyboardType: TextInputType.number,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Jumlah anak yang masih menjadi tanggungan orang tua (termasuk kamu).',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey.shade600,
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        _fieldColumn(
+                          icon: Icons.money_outlined,
+                          label: 'Pendapatan Gabungan Orang Tua (Rp/bulan)',
+                          controller: pendapatanController,
+                          hint: '3.500.000',
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [_RupiahTextInputFormatter()],
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    // D. Data Pendukung
+                    _sectionCard(
+                      icon: Icons.description_outlined,
+                      title: 'D. Data Pendukung',
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _fieldColumn(
+                                icon: Icons.school_outlined,
+                                label: 'Jurusan Diminati',
+                                controller: jurusanController,
+                                hint: 'Sistem Informasi',
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: _fieldColumn(
+                                icon: Icons.location_on_outlined,
+                                label: 'Domisili',
+                                controller: domisiliController,
+                                hint: 'Tangerang',
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        _fieldColumn(
+                          icon: Icons.money_outlined,
+                          label: 'Kemampuan Biaya per Semester (Rp)',
+                          controller: biayaController,
+                          hint: '5.000.000',
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [_RupiahTextInputFormatter()],
+                        ),
+                        const SizedBox(height: 14),
+                        _fieldLabel(
+                          Icons.calendar_today_outlined,
+                          'Pilihan Kuliah',
+                        ),
+                        const SizedBox(height: 8),
+                        _segmented(
+                          options: const ['Reguler', 'Fleksibel'],
+                          selected: pilihanJadwal == 'reguler'
+                              ? 'Reguler'
+                              : 'Fleksibel',
+                          onChanged: (label) {
+                            setState(() {
+                              pilihanJadwal = label.toLowerCase();
+                            });
+                          },
+                        ),
+                        const SizedBox(height: 14),
+                        _fieldLabel(
+                          Icons.work_outline,
+                          'Kesediaan Kuliah Sambil Kerja',
+                        ),
+                        const SizedBox(height: 8),
+                        _segmented(
+                          options: const ['Ya', 'Tidak'],
+                          selected: bersediaKsk ? 'Ya' : 'Tidak',
+                          onChanged: (label) {
+                            setState(() {
+                              bersediaKsk = label == 'Ya';
+                            });
+                          },
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 8),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          _bottomButton(),
+        ],
       ),
     );
   }
