@@ -332,16 +332,19 @@ class _InputDataScreenState extends State<InputDataScreen> {
   }
 
   // Label field: ikon + teks.
+  // Label field: ikon + teks. Ukuran dibuat ringkas agar label panjang
+  // seperti "Jumlah Tanggungan" muat satu baris di kolom dua, sehingga
+  // kotak input di bawahnya sejajar (tidak turun sedikit).
   Widget _fieldLabel(IconData icon, String text) {
     return Row(
       children: [
-        Icon(icon, color: primaryColor, size: 18),
-        const SizedBox(width: 6),
+        Icon(icon, color: primaryColor, size: 16),
+        const SizedBox(width: 4),
         Expanded(
           child: Text(
             text,
             style: TextStyle(
-              fontSize: 14,
+              fontSize: 13,
               fontWeight: FontWeight.w500,
               color: darkNavy,
             ),

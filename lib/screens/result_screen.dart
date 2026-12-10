@@ -197,7 +197,9 @@ class ResultScreen extends StatelessWidget {
     );
   }
 
-  // Kartu rekomendasi utama: gradasi biru, ilustrasi + garis + teks + Skor.
+  // Kartu rekomendasi utama: gradasi biru.
+  // Baris atas: label + pil Skor (lebar penuh, jadi label tidak terpotong).
+  // Baris bawah: ilustrasi besar + garis + nama + tagline.
   Widget _kartuRekomendasiUtama() {
     return Container(
       width: double.infinity,
@@ -217,64 +219,65 @@ class ResultScreen extends StatelessWidget {
           ),
         ],
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 88,
-            height: 80,
-            child: Image.asset(
-              'assets/images/achievement.png',
-              fit: BoxFit.contain,
-            ),
+          Row(
+            children: [
+              const Text(
+                'Rekomendasi Utama',
+                style: TextStyle(fontSize: 13, color: Colors.white),
+              ),
+              const Spacer(),
+              _skorPill('45,32%'),
+            ],
           ),
-          Container(
-            width: 1,
-            height: 90,
-            color: Colors.white.withValues(alpha: 0.30),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              SizedBox(
+                width: 110,
+                height: 96,
+                child: Image.asset(
+                  'assets/images/achievement.png',
+                  fit: BoxFit.contain,
+                ),
+              ),
+              Container(
+                width: 1,
+                height: 96,
+                color: Colors.white.withValues(alpha: 0.30),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Flexible(
-                      child: Text(
-                        'Rekomendasi Utama',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 13, color: Colors.white),
+                    const Text(
+                      _rekomendasiUtama,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    _skorPill('45,32%'),
+                    const SizedBox(height: 6),
+                    Text(
+                      _taglineUtama,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 11,
+                        height: 1.4,
+                        color: Colors.white.withValues(alpha: 0.90),
+                      ),
+                    ),
                   ],
                 ),
-                const SizedBox(height: 6),
-                const Text(
-                  _rekomendasiUtama,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  _taglineUtama,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12,
-                    height: 1.4,
-                    color: Colors.white.withValues(alpha: 0.90),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ],
       ),
