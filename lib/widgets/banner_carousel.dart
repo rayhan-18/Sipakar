@@ -7,7 +7,7 @@ import 'package:sipakar/screens/scholarship_screen.dart';
 import 'package:sipakar/screens/campus_screen.dart';
 
 // Carousel banner di dashboard: 3 slide, geser otomatis tiap 5 detik,
-// slide berikutnya sedikit mengintip dari tepi kanan.
+// slide berikutnya sedikit mengintip dari tepi.
 // Setiap slide memakai gambar banner (banner_student, banner_beasiswa,
 // banner_kampus) di sisi kanan.
 class BannerCarousel extends StatefulWidget {
@@ -21,7 +21,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
   static const int _slideCount = 3;
   static const Color _primary = Color(0xFF3157C8);
 
-  final PageController _pageController = PageController(viewportFraction: 0.85);
+  final PageController _pageController = PageController(viewportFraction: 0.90);
   Timer? _timer;
   int _currentIndex = 0;
 
@@ -53,7 +53,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
       mainAxisSize: MainAxisSize.min,
       children: [
         SizedBox(
-          height: 240,
+          height: 260,
           child: PageView(
             controller: _pageController,
             onPageChanged: (index) {
@@ -81,7 +81,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
                 // Gambar di kanan, di-clip mengikuti sudut slide.
                 rightChild: SizedBox(
                   width: 120,
-                  height: 240,
+                  height: 260,
                   child: Image.asset(
                     'assets/images/banner_student.png',
                     fit: BoxFit.cover,
@@ -106,7 +106,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
                 },
                 rightChild: SizedBox(
                   width: 120,
-                  height: 240,
+                  height: 260,
                   child: Image.asset(
                     'assets/images/banner_beasiswa.png',
                     fit: BoxFit.cover,
@@ -131,7 +131,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
                 },
                 rightChild: SizedBox(
                   width: 120,
-                  height: 240,
+                  height: 260,
                   child: Image.asset(
                     'assets/images/banner_kampus.png',
                     fit: BoxFit.cover,
@@ -218,7 +218,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
                         children: [
                           Text(
                             title,
-                            maxLines: 3,
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               color: Colors.white,
