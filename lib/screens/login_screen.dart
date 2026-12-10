@@ -141,13 +141,13 @@ class _LoginScreenState extends State<LoginScreen> {
 
           // Blob biru kanan atas
           Positioned(
-            top: -80,
-            right: -80,
+            top: -90,
+            right: -90,
             child: Container(
-              width: 220,
-              height: 220,
+              width: 260,
+              height: 260,
               decoration: BoxDecoration(
-                color: primaryColor.withValues(alpha: 0.16),
+                color: primaryColor.withValues(alpha: 0.28),
                 shape: BoxShape.circle,
               ),
             ),
@@ -155,15 +155,15 @@ class _LoginScreenState extends State<LoginScreen> {
 
           // Gelombang biru kiri bawah
           Positioned(
-            bottom: -60,
-            left: -70,
+            bottom: -70,
+            left: -80,
             child: Container(
-              width: 280,
-              height: 180,
+              width: 320,
+              height: 200,
               decoration: BoxDecoration(
-                color: primaryColor.withValues(alpha: 0.10),
+                color: primaryColor.withValues(alpha: 0.18),
                 borderRadius: const BorderRadius.only(
-                  topRight: Radius.circular(180),
+                  topRight: Radius.circular(200),
                 ),
               ),
             ),
@@ -175,8 +175,8 @@ class _LoginScreenState extends State<LoginScreen> {
             right: 12,
             child: Icon(
               Icons.school,
-              size: 120,
-              color: primaryColor.withValues(alpha: 0.08),
+              size: 140,
+              color: primaryColor.withValues(alpha: 0.10),
             ),
           ),
 
@@ -193,8 +193,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       child: Row(
                         children: [
                           Container(
-                            width: 54,
-                            height: 54,
+                            width: 50,
+                            height: 50,
                             decoration: BoxDecoration(
                               color: primaryColor,
                               borderRadius: BorderRadius.circular(18),
@@ -245,8 +245,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         Image.asset(
                           'assets/images/hero_students.png',
                           width: double.infinity,
-                          height: 200,
-                          fit: BoxFit.contain,
+                          height: 220,
+                          fit: BoxFit.cover,
                         ),
                         Positioned(
                           top: 4,
@@ -280,12 +280,12 @@ class _LoginScreenState extends State<LoginScreen> {
 
                     // Kartu putih melengkung menumpuk hero
                     Transform.translate(
-                      offset: const Offset(0, -24),
+                      offset: const Offset(0, -30),
                       child: Container(
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: const BorderRadius.vertical(
-                            top: Radius.circular(32),
+                            top: Radius.circular(40),
                           ),
                           boxShadow: [
                             BoxShadow(
