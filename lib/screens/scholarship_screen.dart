@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../widgets/centered_content.dart';
+import '../widgets/premium_campus_illustration.dart';
 
 class _Beasiswa {
   final String nama;
@@ -412,10 +413,8 @@ class _ScholarshipScreenState extends State<ScholarshipScreen> {
     );
   }
 
-  // Banner bawah: gambar beasiswa full-width, teks langsung di atas gambar
-  // tanpa latar (sama seperti banner carousel di dashboard). Teks di kiri
-  // atas, di atas langit gambar, karena bagian bawah gambar ramai (siswa,
-  // sertifikat, pita terang) sehingga teks putih lebih terbaca di atas.
+  // Banner bawah: ilustrasi gedung kampus premium (widget, tanpa gambar),
+  // teks di atas ilustrasi.
   Widget _bannerCard() {
     final textShadow = [
       Shadow(
@@ -424,58 +423,30 @@ class _ScholarshipScreenState extends State<ScholarshipScreen> {
         offset: const Offset(0, 2),
       ),
     ];
-    return Container(
-      width: double.infinity,
-      height: 180,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
+    return PremiumCampusIllustration(
+      height: 300,
+      overlay: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Raih Masa Depanmu dengan Beasiswa Terbaik!',
+            style: TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+              shadows: textShadow,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Wujudkan impian kuliahmu bersama NEXTSTEP',
+            style: TextStyle(
+              fontSize: 12,
+              color: Colors.white,
+              shadows: textShadow,
+            ),
           ),
         ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Image.asset(
-              'assets/images/beasiswa_building.png',
-              fit: BoxFit.cover,
-            ),
-            Positioned(
-              left: 16,
-              right: 16,
-              top: 14,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Raih Masa Depanmu dengan Beasiswa Terbaik!',
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                      shadows: textShadow,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Wujudkan impian kuliahmu bersama NEXTSTEP',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.white,
-                      shadows: textShadow,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

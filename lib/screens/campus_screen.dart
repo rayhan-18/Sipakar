@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../widgets/centered_content.dart';
+import '../widgets/premium_campus_illustration.dart';
 
 class _Kampus {
   final String nama;
@@ -497,8 +498,8 @@ class _CampusScreenState extends State<CampusScreen> {
     );
   }
 
-  // Banner bawah: gambar gedung full-width, teks langsung di atas gambar
-  // tanpa latar (sama seperti banner carousel di dashboard).
+  // Banner bawah: ilustrasi gedung kampus premium (widget, tanpa gambar),
+  // teks di atas ilustrasi.
   Widget _bannerBawah() {
     final textShadow = [
       Shadow(
@@ -507,83 +508,55 @@ class _CampusScreenState extends State<CampusScreen> {
         offset: const Offset(0, 2),
       ),
     ];
-    return Container(
-      width: double.infinity,
-      height: 180,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
+    return PremiumCampusIllustration(
+      height: 320,
+      overlay: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Wujudkan Masa Depan Terbaikmu',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: Colors.white,
+              shadows: textShadow,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: 'Bersama ',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                    shadows: textShadow,
+                  ),
+                ),
+                TextSpan(
+                  text: 'NEXTSTEP',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                    shadows: textShadow,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Langkah tepat untuk masa depan yang lebih baik!',
+            style: TextStyle(
+              fontSize: 11,
+              color: Colors.white,
+              shadows: textShadow,
+            ),
           ),
         ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Image.asset(
-              'assets/images/campus_building.png',
-              fit: BoxFit.cover,
-            ),
-            Positioned(
-              left: 16,
-              right: 16,
-              bottom: 14,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Wujudkan Masa Depan Terbaikmu',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
-                      shadows: textShadow,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text.rich(
-                    TextSpan(
-                      children: [
-                        TextSpan(
-                          text: 'Bersama ',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                            shadows: textShadow,
-                          ),
-                        ),
-                        TextSpan(
-                          text: 'NEXTSTEP',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                            shadows: textShadow,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Langkah tepat untuk masa depan yang lebih baik!',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: Colors.white,
-                      shadows: textShadow,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

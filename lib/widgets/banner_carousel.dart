@@ -92,7 +92,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
                 image: 'assets/images/banner_kampus.png',
                 title: 'Temukan Kampus Terbaik',
                 description:
-                    'Jelajahi kampus negeri impianmu di seluruh Indonesia.',
+                    'Jelajahi kampus negeri impianmu di Pulau Jawa.',
                 buttonLabel: 'LIHAT KAMPUS',
                 onButtonPressed: () {
                   Navigator.push(

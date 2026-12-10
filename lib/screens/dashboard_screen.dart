@@ -3,6 +3,7 @@ import '../services/auth_service.dart';
 import '../widgets/banner_carousel.dart';
 import '../widgets/centered_content.dart';
 import '../widgets/page_transition.dart';
+import '../widgets/premium_campus_illustration.dart';
 import 'campus_screen.dart';
 import 'history_screen.dart';
 import 'input_data_screen.dart';
@@ -564,37 +565,9 @@ class DashboardScreen extends StatelessWidget {
 
                     const SizedBox(height: 20),
 
-                    // Ilustrasi kampus (footer) — full-bleed tanpa card,
-                    // menyatu dengan latar dan ombak di bawah.
-                    Stack(
-                      children: [
-                        Image.asset(
-                          'assets/images/dashboard_footer_campus.png',
-                          width: double.infinity,
-                          height: 200,
-                          fit: BoxFit.cover,
-                        ),
-                        // Fade di atas agar gambar menyatu dengan latar.
-                        Positioned(
-                          left: 0,
-                          right: 0,
-                          top: 0,
-                          height: 48,
-                          child: Container(
-                            decoration: const BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [
-                                  Color(0xFFF5F6FF),
-                                  Colors.transparent,
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                    // Ilustrasi gedung kampus premium (footer) — dibuat dari
+                    // widget, tanpa gambar, menyatu dengan ombak di bawah.
+                    const PremiumCampusIllustration(height: 280),
 
                     const SizedBox(height: 16),
 
