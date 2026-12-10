@@ -153,17 +153,24 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ),
 
-          // Gelombang biru kiri bawah
+          // Gelombang biru bawah (ombak)
           Positioned(
-            bottom: -70,
-            left: -80,
-            child: Container(
-              width: 360,
-              height: 220,
-              decoration: BoxDecoration(
-                color: primaryColor.withValues(alpha: 0.15),
-                borderRadius: const BorderRadius.only(
-                  topRight: Radius.circular(220),
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: 100,
+            child: ClipPath(
+              clipper: _BottomWaveClipper(),
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      primaryColor.withValues(alpha: 0.32),
+                      primaryColor.withValues(alpha: 0.20),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -175,8 +182,8 @@ class _LoginScreenState extends State<LoginScreen> {
             right: 12,
             child: Icon(
               Icons.school,
-              size: 150,
-              color: primaryColor.withValues(alpha: 0.12),
+              size: 140,
+              color: Colors.white.withValues(alpha: 0.30),
             ),
           ),
 
@@ -451,4 +458,32 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     );
   }
+}
+
+// Pemotong gelombang untuk ornamen ombak di bawah layar login
+class _BottomWaveClipper extends CustomClipper<Path> {
+  @override
+  Path getClip(Size size) {
+    final path = Path();
+    path.moveTo(0, size.height * 0.7);
+    path.quadraticBezierTo(
+      size.width * 0.25,
+      size.height * 0.3,
+      size.width * 0.5,
+      size.height * 0.55,
+    );
+    path.quadraticBezierTo(
+      size.width * 0.75,
+      size.height * 0.9,
+      size.width,
+      size.height * 0.6,
+    );
+    path.lineTo(size.width, size.height);
+    path.lineTo(0, size.height);
+    path.close();
+    return path;
+  }
+
+  @override
+  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
 }
