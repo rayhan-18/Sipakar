@@ -570,7 +570,7 @@ class DashboardScreen extends StatelessWidget {
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(20),
                         child: Image.asset(
-                          'assets/images/campus_building.png',
+                          'assets/images/dashboard_footer_campus.png',
                           width: double.infinity,
                           height: 180,
                           fit: BoxFit.cover,
