@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../widgets/centered_content.dart';
-import '../widgets/premium_campus_illustration.dart';
+import '../widgets/footer_icon_decoration.dart';
 
 class _Beasiswa {
   final String nama;
@@ -413,42 +413,10 @@ class _ScholarshipScreenState extends State<ScholarshipScreen> {
     );
   }
 
-  // Banner bawah: ilustrasi gedung kampus premium (widget, tanpa gambar),
-  // teks di atas ilustrasi.
+  // Footer: dekorasi tiga ikon biru muda (buku, topi wisuda, grafik),
+  // seperti dekorasi bawah halaman Riwayat.
   Widget _bannerCard() {
-    final textShadow = [
-      Shadow(
-        color: Colors.black.withValues(alpha: 0.45),
-        blurRadius: 6,
-        offset: const Offset(0, 2),
-      ),
-    ];
-    return PremiumCampusIllustration(
-      height: 300,
-      overlay: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Raih Masa Depanmu dengan Beasiswa Terbaik!',
-            style: TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-              shadows: textShadow,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Wujudkan impian kuliahmu bersama NEXTSTEP',
-            style: TextStyle(
-              fontSize: 12,
-              color: Colors.white,
-              shadows: textShadow,
-            ),
-          ),
-        ],
-      ),
-    );
+    return const FooterIconDecoration();
   }
 
   @override
