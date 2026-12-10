@@ -497,16 +497,20 @@ class _CampusScreenState extends State<CampusScreen> {
     );
   }
 
-  // Banner bawah: gambar gedung + teks NEXTSTEP.
+  // Banner bawah: gambar gedung full-width, teks langsung di atas gambar
+  // tanpa latar (sama seperti banner carousel di dashboard).
   Widget _bannerBawah() {
+    final textShadow = [
+      Shadow(
+        color: Colors.black.withValues(alpha: 0.45),
+        blurRadius: 6,
+        offset: const Offset(0, 2),
+      ),
+    ];
     return Container(
       width: double.infinity,
+      height: 180,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFFEAF1FF), Color(0xFFF5F6FF)],
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-        ),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
@@ -518,63 +522,64 @@ class _CampusScreenState extends State<CampusScreen> {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),
-        child: Row(
+        child: Stack(
+          fit: StackFit.expand,
           children: [
-            SizedBox(
-              width: 150,
-              height: 120,
-              child: Image.asset(
-                'assets/images/campus_building.png',
-                fit: BoxFit.cover,
-              ),
+            Image.asset(
+              'assets/images/campus_building.png',
+              fit: BoxFit.cover,
             ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Wujudkan Masa Depan Terbaikmu',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF1B2A52),
-                      ),
+            Positioned(
+              left: 16,
+              right: 16,
+              bottom: 14,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Wujudkan Masa Depan Terbaikmu',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                      shadows: textShadow,
                     ),
-                    const SizedBox(height: 2),
-                    Text.rich(
-                      TextSpan(
-                        children: [
-                          const TextSpan(
-                            text: 'Bersama ',
-                            style: TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF1B2A52),
-                            ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: 'Bersama ',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                            shadows: textShadow,
                           ),
-                          TextSpan(
-                            text: 'NEXTSTEP',
-                            style: TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.bold,
-                              color: primaryColor,
-                            ),
+                        ),
+                        TextSpan(
+                          text: 'NEXTSTEP',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                            shadows: textShadow,
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Langkah tepat untuk masa depan yang lebih baik!',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: Colors.grey.shade600,
-                      ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Langkah tepat untuk masa depan yang lebih baik!',
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: Colors.white,
+                      shadows: textShadow,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ],
