@@ -74,8 +74,8 @@ class _LoginScreenState extends State<LoginScreen> {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 16,
+            color: Colors.black.withValues(alpha: 0.07),
+            blurRadius: 18,
             offset: const Offset(0, 6),
           ),
         ],
@@ -90,7 +90,7 @@ class _LoginScreenState extends State<LoginScreen> {
           hintText: hint,
           hintStyle: const TextStyle(color: Colors.grey),
           prefixIcon: Padding(
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.all(6),
             child: Container(
               width: 40,
               height: 40,
@@ -106,7 +106,7 @@ class _LoginScreenState extends State<LoginScreen> {
           fillColor: Colors.white,
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 16,
-            vertical: 18,
+            vertical: 14,
           ),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(20),
@@ -134,7 +134,7 @@ class _LoginScreenState extends State<LoginScreen> {
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0xFFE4ECFF), Color(0xFFF5F6FF)],
+                colors: [Color(0xFFDEE9FF), Color(0xFFF5F6FF)],
               ),
             ),
           ),
@@ -158,12 +158,12 @@ class _LoginScreenState extends State<LoginScreen> {
             bottom: -70,
             left: -80,
             child: Container(
-              width: 320,
-              height: 200,
+              width: 360,
+              height: 220,
               decoration: BoxDecoration(
-                color: primaryColor.withValues(alpha: 0.18),
+                color: primaryColor.withValues(alpha: 0.15),
                 borderRadius: const BorderRadius.only(
-                  topRight: Radius.circular(200),
+                  topRight: Radius.circular(220),
                 ),
               ),
             ),
@@ -175,8 +175,8 @@ class _LoginScreenState extends State<LoginScreen> {
             right: 12,
             child: Icon(
               Icons.school,
-              size: 140,
-              color: primaryColor.withValues(alpha: 0.10),
+              size: 150,
+              color: primaryColor.withValues(alpha: 0.12),
             ),
           ),
 
@@ -189,12 +189,12 @@ class _LoginScreenState extends State<LoginScreen> {
                   children: [
                     // Logo di kiri atas
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
+                      padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
                       child: Row(
                         children: [
                           Container(
-                            width: 50,
-                            height: 50,
+                            width: 54,
+                            height: 54,
                             decoration: BoxDecoration(
                               color: primaryColor,
                               borderRadius: BorderRadius.circular(18),
@@ -209,7 +209,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             child: const Icon(
                               Icons.school,
                               color: Colors.white,
-                              size: 32,
+                              size: 34,
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -219,7 +219,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               Text(
                                 'NEXTSTEP',
                                 style: TextStyle(
-                                  fontSize: 26,
+                                  fontSize: 28,
                                   fontWeight: FontWeight.bold,
                                   color: primaryColor,
                                 ),
@@ -243,18 +243,18 @@ class _LoginScreenState extends State<LoginScreen> {
                     Image.asset(
                       'assets/images/hero_students.png',
                       width: double.infinity,
-                      height: 240,
+                      height: 260,
                       fit: BoxFit.cover,
                     ),
 
                     // Kartu putih melengkung menumpuk hero
                     Transform.translate(
-                      offset: const Offset(0, -30),
+                      offset: const Offset(0, -36),
                       child: Container(
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: const BorderRadius.vertical(
-                            top: Radius.circular(40),
+                            top: Radius.circular(48),
                           ),
                           boxShadow: [
                             BoxShadow(
@@ -265,14 +265,14 @@ class _LoginScreenState extends State<LoginScreen> {
                           ],
                         ),
                         child: Padding(
-                          padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+                          padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
                                 'Selamat Datang! 👋',
                                 style: TextStyle(
-                                  fontSize: 28,
+                                  fontSize: 30,
                                   fontWeight: FontWeight.bold,
                                   color: darkNavy,
                                 ),
@@ -296,7 +296,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 textInputAction: TextInputAction.next,
                               ),
 
-                              const SizedBox(height: 12),
+                              const SizedBox(height: 14),
 
                               // Input password
                               authField(
@@ -336,7 +336,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                         Color(0xFF3157C8),
                                       ],
                                     ),
-                                    borderRadius: BorderRadius.circular(18),
+                                    borderRadius: BorderRadius.circular(20),
                                     boxShadow: [
                                       BoxShadow(
                                         color: primaryColor.withValues(
@@ -350,10 +350,10 @@ class _LoginScreenState extends State<LoginScreen> {
                                   child: Material(
                                     color: Colors.transparent,
                                     child: InkWell(
-                                      borderRadius: BorderRadius.circular(18),
+                                      borderRadius: BorderRadius.circular(20),
                                       onTap: login,
                                       child: const SizedBox(
-                                        height: 56,
+                                        height: 54,
                                         child: Row(
                                           mainAxisAlignment:
                                               MainAxisAlignment.center,
@@ -387,13 +387,13 @@ class _LoginScreenState extends State<LoginScreen> {
                                 children: [
                                   Expanded(
                                     child: Divider(
-                                      color: Colors.grey.shade300,
+                                      color: const Color(0xFFE0E0E0),
                                       thickness: 1,
                                     ),
                                   ),
                                   Padding(
                                     padding: const EdgeInsets.symmetric(
-                                      horizontal: 12,
+                                      horizontal: 10,
                                     ),
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
@@ -431,7 +431,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ),
                                   Expanded(
                                     child: Divider(
-                                      color: Colors.grey.shade300,
+                                      color: const Color(0xFFE0E0E0),
                                       thickness: 1,
                                     ),
                                   ),
