@@ -47,14 +47,10 @@ class InputDataScreen extends StatefulWidget {
 }
 
 class _InputDataScreenState extends State<InputDataScreen> {
-  final namaController = TextEditingController();
-  final kelasController = TextEditingController();
-  final sekolahController = TextEditingController();
   final nilaiController = TextEditingController();
   final pendapatanController = TextEditingController();
   final tanggunganController = TextEditingController();
   final jurusanController = TextEditingController();
-  final domisiliController = TextEditingController();
   final biayaController = TextEditingController();
 
   final List<int?> jawabanMinat = List<int?>.filled(15, null);
@@ -130,32 +126,14 @@ class _InputDataScreenState extends State<InputDataScreen> {
   // dikirim null (FC05 menilai jarak sebagai 'perlu verifikasi').
   Future<void> _lihatHasil() async {
     if (memproses) return;
-    final nama = namaController.text.trim();
-    final kelas = kelasController.text.trim();
-    final sekolah = sekolahController.text.trim();
+    final nama = AuthService.currentUserName ?? '';
     final nilaiRaport = _parseSkor(nilaiController.text);
     final pendapatanGabungan = _parseRupiah(pendapatanController.text);
     final tanggungan = int.tryParse(tanggunganController.text.trim());
     // Jurusan dari dropdown kalau ada; kalau daftar prodi gagal dimuat,
     // pakai teks bebas jurusanController.
     final jurusan = _jurusanTerpilih ?? jurusanController.text.trim();
-    final domisili = domisiliController.text.trim();
     final biaya = _parseRupiah(biayaController.text);
-
-    if (nama.isEmpty) {
-      _showError('Nama lengkap harus diisi!');
-      return;
-    }
-
-    if (kelas.isEmpty) {
-      _showError('Kelas harus diisi!');
-      return;
-    }
-
-    if (sekolah.isEmpty) {
-      _showError('Sekolah harus diisi!');
-      return;
-    }
 
     if (_jumlahTerjawab < 15) {
       _showError('Semua pernyataan kuesioner minat harus dijawab!');
@@ -182,11 +160,6 @@ class _InputDataScreenState extends State<InputDataScreen> {
       return;
     }
 
-    if (domisili.isEmpty) {
-      _showError('Domisili harus diisi!');
-      return;
-    }
-
     if (biaya == null || biaya <= 0) {
       _showError('Kemampuan biaya per semester harus diisi dengan angka lebih dari 0!');
       return;
@@ -194,14 +167,11 @@ class _InputDataScreenState extends State<InputDataScreen> {
 
     final input = StudentInput(
       nama: nama,
-      kelas: kelas,
-      sekolah: sekolah,
       jawabanMinat: jawabanMinat.whereType<int>().toList(),
       nilaiRaport: nilaiRaport,
       pendapatanGabungan: pendapatanGabungan,
       jumlahTanggungan: tanggungan,
       jurusanDiminati: jurusan,
-      domisili: domisili,
       kemampuanBiaya: biaya,
       pilihanJadwal: pilihanJadwal,
       bersediaKsk: bersediaKsk,
@@ -229,7 +199,6 @@ class _InputDataScreenState extends State<InputDataScreen> {
         pendapatanAsli: pendapatanGabungan.round(),
         jumlahTanggungan: tanggungan,
         jurusanDiminati: jurusan,
-        domisili: domisili,
         jarakMaksKm: null,
         kemampuanBiaya: biaya.round(),
         pilihanJadwal: pilihanJadwal,
@@ -254,14 +223,10 @@ class _InputDataScreenState extends State<InputDataScreen> {
 
   @override
   void dispose() {
-    namaController.dispose();
-    kelasController.dispose();
-    sekolahController.dispose();
     nilaiController.dispose();
     pendapatanController.dispose();
     tanggunganController.dispose();
     jurusanController.dispose();
-    domisiliController.dispose();
     biayaController.dispose();
     super.dispose();
   }
@@ -538,12 +503,13 @@ class _InputDataScreenState extends State<InputDataScreen> {
     );
   }
 
-  // Baris data (Kartu A): ikon + label + ":" + kotak input.
+  // Baris data (Kartu A): ikon + label + ":" + nilai read-only.
+  // Nama lengkap diambil otomatis dari akun yang login, jadi tidak
+  // bisa diubah dari form ini; gayanya disamakan dengan kotak input.
   Widget _dataRow({
     required IconData icon,
     required String label,
-    required TextEditingController controller,
-    required String hint,
+    required String value,
   }) {
     return Row(
       children: [
@@ -565,7 +531,20 @@ class _InputDataScreenState extends State<InputDataScreen> {
           style: TextStyle(fontSize: 14, color: Colors.grey.shade500),
         ),
         const SizedBox(width: 8),
-        Expanded(child: _input(controller, hint: hint)),
+        Expanded(
+          child: Container(
+            padding:
+                const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+            decoration: BoxDecoration(
+              color: fieldColor,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              value.isEmpty ? '-' : value,
+              style: TextStyle(fontSize: 16, color: darkNavy),
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -813,22 +792,7 @@ class _InputDataScreenState extends State<InputDataScreen> {
                         _dataRow(
                           icon: Icons.person_outline,
                           label: 'Nama Lengkap',
-                          controller: namaController,
-                          hint: 'Andi Pratama',
-                        ),
-                        const SizedBox(height: 12),
-                        _dataRow(
-                          icon: Icons.menu_book_outlined,
-                          label: 'Kelas',
-                          controller: kelasController,
-                          hint: 'XII IPA 1',
-                        ),
-                        const SizedBox(height: 12),
-                        _dataRow(
-                          icon: Icons.school_outlined,
-                          label: 'Sekolah',
-                          controller: sekolahController,
-                          hint: 'SMAN 1 Jakarta',
+                          value: AuthService.currentUserName ?? '',
                         ),
                       ],
                     ),
@@ -970,22 +934,7 @@ class _InputDataScreenState extends State<InputDataScreen> {
                       icon: Icons.description_outlined,
                       title: 'D. Data Pendukung',
                       children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _dropdownJurusan(),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: _fieldColumn(
-                                icon: Icons.location_on_outlined,
-                                label: 'Domisili',
-                                controller: domisiliController,
-                                hint: 'Tangerang',
-                              ),
-                            ),
-                          ],
-                        ),
+                        _dropdownJurusan(),
                         const SizedBox(height: 14),
                         _fieldColumn(
                           icon: Icons.money_outlined,

@@ -39,7 +39,6 @@ class PenilaianService {
     required int pendapatanAsli,
     required int jumlahTanggungan,
     String? jurusanDiminati,
-    String? domisili,
     double? jarakMaksKm,
     int? kemampuanBiaya,
     String? pilihanJadwal, // 'reguler' / 'fleksibel'
@@ -74,7 +73,7 @@ class PenilaianService {
         'jumlah_tanggungan_asli': jumlahTanggungan,
         'tanggungan_fuzzy': tanggunganFuzzy,
         'jurusan_diminati': jurusanDiminati,
-        'domisili': domisili,
+        'domisili': null,
         'jarak_maks_km': jarakMaksKm,
         'kemampuan_biaya': kemampuanBiaya,
         'pilihan_jadwal': pilihanJadwal,

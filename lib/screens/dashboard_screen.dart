@@ -9,7 +9,6 @@ import 'campus_screen.dart';
 import 'history_screen.dart';
 import 'input_data_screen.dart';
 import 'login_screen.dart';
-import 'master_data_screen.dart';
 import 'result_screen.dart';
 import 'scholarship_screen.dart';
 
@@ -485,16 +484,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             () => _bukaHalaman(context, const HistoryScreen()),
                           ),
 
-                          menuCard(
-                            context,
-                            Icons.storage_outlined,
-                            'Data Master',
-                            'Kelola data kampus, prodi, dan beasiswa.',
-                            () => _bukaHalaman(
-                              context,
-                              const MasterDataScreen(),
-                            ),
-                          ),
                         ],
                       ),
                     ),

@@ -50,14 +50,11 @@ const _contohBab8 = HasilPenilaian(
 // tanggungan 5; jurusan Sistem Informasi; kemampuan biaya Rp3.000.000.
 const sampleStudentInput = StudentInput(
   nama: 'Andi Pratama',
-  kelas: 'XII',
-  sekolah: 'SMK Negeri 1 Tangerang',
   jawabanMinat: [4, 4, 4, 5, 4, 4, 4, 5, 4, 5, 4, 4, 4, 4, 4],
   nilaiRaport: 82,
   pendapatanGabungan: 2000000,
   jumlahTanggungan: 5,
   jurusanDiminati: 'Sistem Informasi',
-  domisili: 'Tangerang',
   kemampuanBiaya: 3000000,
   pilihanJadwal: 'fleksibel',
   bersediaKsk: true,

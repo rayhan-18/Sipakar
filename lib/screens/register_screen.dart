@@ -14,8 +14,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
   final confirmPasswordController = TextEditingController();
-  final kelasController = TextEditingController();
-  final sekolahController = TextEditingController();
 
   bool obscurePassword = true;
   bool obscureConfirmPassword = true;
@@ -29,7 +27,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   // Registrasi akun baru ke database SQLite (AuthService backend Ade).
   // Catatan: tabel users hanya menyimpan nama, email, dan password
-  // (hash + salt); kelas dan sekolah dari form belum disimpan.
+  // (hash + salt).
   Future<void> register() async {
     if (memproses) return;
     String name = nameController.text.trim();
@@ -86,8 +84,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
     emailController.dispose();
     passwordController.dispose();
     confirmPasswordController.dispose();
-    kelasController.dispose();
-    sekolahController.dispose();
     super.dispose();
   }
 
@@ -460,7 +456,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 hint: 'Konfirmasi Password',
                                 icon: Icons.lock_outline,
                                 obscureText: obscureConfirmPassword,
-                                textInputAction: TextInputAction.next,
+                                textInputAction: TextInputAction.done,
+                                onSubmitted: (_) => register(),
                                 suffixIcon: IconButton(
                                   icon: Icon(
                                     obscureConfirmPassword
@@ -474,35 +471,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                           !obscureConfirmPassword;
                                     });
                                   },
-                                ),
-                              ),
-
-                              const SizedBox(height: 14),
-
-                              // Input kelas (opsional)
-                              authField(
-                                controller: kelasController,
-                                hint: 'Kelas (Opsional)',
-                                icon: Icons.calendar_today_outlined,
-                                textInputAction: TextInputAction.next,
-                                suffixIcon: const Icon(
-                                  Icons.keyboard_arrow_down,
-                                  color: Colors.grey,
-                                ),
-                              ),
-
-                              const SizedBox(height: 14),
-
-                              // Input sekolah (opsional)
-                              authField(
-                                controller: sekolahController,
-                                hint: 'Sekolah (Opsional)',
-                                icon: Icons.school_outlined,
-                                textInputAction: TextInputAction.done,
-                                onSubmitted: (_) => register(),
-                                suffixIcon: const Icon(
-                                  Icons.keyboard_arrow_down,
-                                  color: Colors.grey,
                                 ),
                               ),
 
