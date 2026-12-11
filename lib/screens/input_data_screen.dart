@@ -123,7 +123,7 @@ class _InputDataScreenState extends State<InputDataScreen> {
   // (satu transaksi: input_penilaian + jawaban_minat + hasil_fuzzy +
   // rekomendasi), kemudian buka layar Hasil dengan HasilPenilaian yang
   // dikembalikan. Jarak kampus maksimum sudah dihapus dari form, jadi
-  // dikirim null (FC05 menilai jarak sebagai 'perlu verifikasi').
+  // dikirim null dan jarak tidak lagi jadi syarat lolos penuh FC05.
   Future<void> _lihatHasil() async {
     if (memproses) return;
     final nama = AuthService.currentUserName ?? '';

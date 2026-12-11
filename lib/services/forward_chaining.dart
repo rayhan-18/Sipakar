@@ -257,9 +257,12 @@ HasilFc jalankanFc(
     if (prodi == false || jarakOk == false || biayaOk == false) {
       continue; // satu syarat FC05 yang diketahui saja sudah gagal
     }
+    // Jarak TIDAK lagi jadi syarat lolos penuh: field jarak maks dihapus
+    // dari form (2026-12-10), jadi jarak tidak bisa dinilai dan tidak boleh
+    // menghalangi status 'direkomendasikan'. jarakOk tetap dipakai di atas
+    // sebagai penolak kalau suatu saat jarak diisi lagi.
     final belumDiketahui = <String>[
       if (prodi == null) 'program studi',
-      if (jarakOk == null) 'jarak',
       if (biayaOk == null) 'biaya',
     ];
     kandidat.add(KandidatKampus(

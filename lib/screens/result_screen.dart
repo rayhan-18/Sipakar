@@ -185,7 +185,7 @@ class ResultScreen extends StatelessWidget {
     }
     if (fc.status == 'kandidat perlu verifikasi data kampus') {
       alasan.add(
-        'Kampus kandidat masih perlu verifikasi data (program studi, jarak, atau biaya).',
+        'Kampus kandidat masih perlu verifikasi data (program studi atau biaya).',
       );
     }
     return alasan;
