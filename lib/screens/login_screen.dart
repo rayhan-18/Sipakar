@@ -17,6 +17,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final passwordController = TextEditingController();
 
   bool obscurePassword = true;
+  bool memproses = false;
 
   final Color primaryColor = const Color(0xFF3157C8);
   final Color backgroundColor = const Color(0xFFF5F6FF);
@@ -24,8 +25,9 @@ class _LoginScreenState extends State<LoginScreen> {
   final Color subtitleGrey = const Color(0xFF5A6478);
   final Color badgeColor = const Color(0xFFEAF1FF);
 
-  // Fungsi login
-  void login() {
+  // Fungsi login (auth SQLite lewat AuthService backend Ade).
+  Future<void> login() async {
+    if (memproses) return;
     String email = emailController.text.trim();
     String password = passwordController.text;
 
@@ -37,8 +39,16 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
 
-    // Cek email dan password
-    if (AuthService.login(email, password)) {
+    setState(() {
+      memproses = true;
+    });
+    // Cek email dan password di database.
+    final berhasil = await AuthService.login(email, password);
+    if (!mounted) return;
+    setState(() {
+      memproses = false;
+    });
+    if (berhasil) {
       Navigator.pushReplacement(
         context,
         slideRoute(const DashboardScreen()),

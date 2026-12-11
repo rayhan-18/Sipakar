@@ -1,26 +1,9 @@
 import 'package:flutter/material.dart';
+import '../models/beasiswa_model.dart';
+import '../services/beasiswa_service.dart';
+import '../utils/badge.dart';
 import '../widgets/centered_content.dart';
 import '../widgets/footer_icon_decoration.dart';
-
-class _Beasiswa {
-  final String nama;
-  final String deskripsi;
-  final String kategori; // 'Dalam Negeri' atau 'Luar Negeri'
-  final String jenis; // 'Pemerintah' atau 'Swasta'
-  final String periode; // contoh: '01 Jun – 31 Jul 2026'
-  final String inisial;
-  final Color warnaLogo;
-
-  const _Beasiswa({
-    required this.nama,
-    required this.deskripsi,
-    required this.kategori,
-    required this.jenis,
-    required this.periode,
-    required this.inisial,
-    required this.warnaLogo,
-  });
-}
 
 class ScholarshipScreen extends StatefulWidget {
   const ScholarshipScreen({super.key});
@@ -34,56 +17,13 @@ class _ScholarshipScreenState extends State<ScholarshipScreen> {
   final Color backgroundColor = const Color(0xFFF5F6FF);
   final Color darkNavy = const Color(0xFF1B2A52);
 
-  static const List<_Beasiswa> _daftarBeasiswa = [
-    _Beasiswa(
-      nama: 'KIP Kuliah',
-      deskripsi:
-          'Bantuan biaya pendidikan bagi mahasiswa dari keluarga kurang mampu.',
-      kategori: 'Dalam Negeri',
-      jenis: 'Pemerintah',
-      periode: '01 Jun – 31 Jul 2026',
-      inisial: 'KIP',
-      warnaLogo: Color(0xFF3157C8),
-    ),
-    _Beasiswa(
-      nama: 'Beasiswa Unggulan Kemendikbud',
-      deskripsi: 'Beasiswa untuk pelajar berprestasi di dalam negeri.',
-      kategori: 'Dalam Negeri',
-      jenis: 'Pemerintah',
-      periode: '01 Apr – 30 Jun 2026',
-      inisial: 'BU',
-      warnaLogo: Color(0xFF1E5AA8),
-    ),
-    _Beasiswa(
-      nama: 'Beasiswa LPDP',
-      deskripsi: 'Beasiswa untuk melanjutkan studi S2/S3 di luar negeri.',
-      kategori: 'Luar Negeri',
-      jenis: 'Pemerintah',
-      periode: '01 Feb – 31 Mei 2026',
-      inisial: 'LPDP',
-      warnaLogo: Color(0xFFF59E0B),
-    ),
-    _Beasiswa(
-      nama: 'Djarum Beasiswa Plus',
-      deskripsi:
-          'Beasiswa untuk mahasiswa berprestasi di berbagai perguruan tinggi.',
-      kategori: 'Dalam Negeri',
-      jenis: 'Swasta',
-      periode: '01 Des – 31 Mar 2026',
-      inisial: 'DJ',
-      warnaLogo: Color(0xFFC62828),
-    ),
-    _Beasiswa(
-      nama: 'Beasiswa Tanoto Foundation',
-      deskripsi:
-          'Beasiswa untuk mahasiswa berprestasi dari seluruh Indonesia.',
-      kategori: 'Dalam Negeri',
-      jenis: 'Swasta',
-      periode: '01 Jan – 31 Mar 2026',
-      inisial: 'TF',
-      warnaLogo: Color(0xFF2E7D32),
-    ),
-  ];
+  // Data beasiswa dari SQLite lokal (BeasiswaService backend Ade):
+  // 9 beasiswa, semuanya dalam negeri (tidak ada LPDP di DB).
+  // DB tidak punya kolom periode pendaftaran, jadi pill bawah kartu
+  // menampilkan penyelenggara, bukan periode.
+  List<Beasiswa> _semuaBeasiswa = [];
+  bool _memuat = true;
+  String? _galat;
 
   static const List<String> _filterKategori = [
     'Semua',
@@ -94,14 +34,64 @@ class _ScholarshipScreenState extends State<ScholarshipScreen> {
   String _query = '';
   String _kategoriTerpilih = 'Semua';
 
-  List<_Beasiswa> get _beasiswaTampil {
-    return _daftarBeasiswa.where((beasiswa) {
+  @override
+  void initState() {
+    super.initState();
+    _muatBeasiswa();
+  }
+
+  Future<void> _muatBeasiswa() async {
+    try {
+      final beasiswa = await BeasiswaService().semuaBeasiswa();
+      if (!mounted) return;
+      setState(() {
+        _semuaBeasiswa = beasiswa;
+        _memuat = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _galat = 'Gagal memuat data beasiswa: $e';
+        _memuat = false;
+      });
+    }
+  }
+
+  // Semua beasiswa di DB adalah dalam negeri; filter 'Luar Negeri'
+  // sengaja menghasilkan daftar kosong (jujur terhadap data).
+  String _kategoriBeasiswa(Beasiswa beasiswa) => 'Dalam Negeri';
+
+  // DB jenis: 'pemerintah', 'pemerintah/BUMN', 'swasta',
+  // 'swasta/yayasan', 'swasta/BUMN', 'swasta/kampus'.
+  String _labelJenis(Beasiswa beasiswa) {
+    final jenis = (beasiswa.jenis ?? '').toLowerCase();
+    return jenis.startsWith('pemerintah') ? 'Pemerintah' : 'Swasta';
+  }
+
+  // Deskripsi singkat dari syarat_ringkas (segmen pertama, dipotong
+  // 140 karakter). DB tidak punya kolom deskripsi terpisah.
+  String _deskripsiBeasiswa(Beasiswa beasiswa) {
+    final syarat = (beasiswa.syaratRingkas ?? '').trim();
+    if (syarat.isEmpty) {
+      final penyelenggara = (beasiswa.penyelenggara ?? '').trim();
+      return penyelenggara.isEmpty
+          ? 'Beasiswa untuk mahasiswa.'
+          : 'Beasiswa dari $penyelenggara.';
+    }
+    final pertama = syarat.split(' | ').first.trim();
+    if (pertama.length <= 140) return pertama;
+    return '${pertama.substring(0, 140)}…';
+  }
+
+  List<Beasiswa> get _beasiswaTampil {
+    return _semuaBeasiswa.where((beasiswa) {
       final cocokKategori = _kategoriTerpilih == 'Semua' ||
-          beasiswa.kategori == _kategoriTerpilih;
+          _kategoriBeasiswa(beasiswa) == _kategoriTerpilih;
       final kataKunci = _query.trim().toLowerCase();
       final cocokCari = kataKunci.isEmpty ||
-          beasiswa.nama.toLowerCase().contains(kataKunci) ||
-          beasiswa.jenis.toLowerCase().contains(kataKunci);
+          beasiswa.namaBeasiswa.toLowerCase().contains(kataKunci) ||
+          (beasiswa.jenis ?? '').toLowerCase().contains(kataKunci) ||
+          (beasiswa.penyelenggara ?? '').toLowerCase().contains(kataKunci);
       return cocokKategori && cocokCari;
     }).toList();
   }
@@ -279,8 +269,13 @@ class _ScholarshipScreenState extends State<ScholarshipScreen> {
     );
   }
 
-  // Kartu beasiswa: logo + nama + pill kategori + jenis + deskripsi + periode.
-  Widget _beasiswaCard(_Beasiswa beasiswa) {
+  // Kartu beasiswa: logo + nama + pill kategori + jenis + deskripsi
+  // + pill penyelenggara.
+  Widget _beasiswaCard(Beasiswa beasiswa) {
+    final kategori = _kategoriBeasiswa(beasiswa);
+    final jenis = _labelJenis(beasiswa);
+    final deskripsi = _deskripsiBeasiswa(beasiswa);
+    final penyelenggara = (beasiswa.penyelenggara ?? '').trim();
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -301,9 +296,9 @@ class _ScholarshipScreenState extends State<ScholarshipScreen> {
           // Logo beasiswa (badge inisial warna khas).
           CircleAvatar(
             radius: 28,
-            backgroundColor: beasiswa.warnaLogo,
+            backgroundColor: warnaBadge(beasiswa.id),
             child: Text(
-              beasiswa.inisial,
+              inisialDariNama(beasiswa.namaBeasiswa),
               style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
@@ -323,7 +318,7 @@ class _ScholarshipScreenState extends State<ScholarshipScreen> {
                   children: [
                     Expanded(
                       child: Text(
-                        beasiswa.nama,
+                        beasiswa.namaBeasiswa,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -334,7 +329,7 @@ class _ScholarshipScreenState extends State<ScholarshipScreen> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    _pillKategori(beasiswa.kategori),
+                    _pillKategori(kategori),
                     const SizedBox(width: 2),
                     Icon(
                       Icons.chevron_right,
@@ -354,7 +349,7 @@ class _ScholarshipScreenState extends State<ScholarshipScreen> {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      'Beasiswa ${beasiswa.jenis}',
+                      'Beasiswa $jenis',
                       style: TextStyle(
                         fontSize: 12,
                         color: Colors.grey.shade600,
@@ -365,7 +360,7 @@ class _ScholarshipScreenState extends State<ScholarshipScreen> {
                 const SizedBox(height: 6),
                 // Deskripsi.
                 Text(
-                  beasiswa.deskripsi,
+                  deskripsi,
                   style: TextStyle(
                     fontSize: 12,
                     color: Colors.grey.shade600,
@@ -373,7 +368,7 @@ class _ScholarshipScreenState extends State<ScholarshipScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                // Pendaftaran pill.
+                // Penyelenggara pill.
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
@@ -387,14 +382,16 @@ class _ScholarshipScreenState extends State<ScholarshipScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        Icons.calendar_today_outlined,
+                        Icons.business_outlined,
                         size: 14,
                         color: primaryColor,
                       ),
                       const SizedBox(width: 6),
                       Flexible(
                         child: Text(
-                          'Pendaftaran: ${beasiswa.periode}',
+                          penyelenggara.isEmpty
+                              ? 'Penyelenggara belum tersedia'
+                              : 'Penyelenggara: $penyelenggara',
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -496,8 +493,53 @@ class _ScholarshipScreenState extends State<ScholarshipScreen> {
 
                       const SizedBox(height: 20),
 
-                      // Daftar beasiswa atau empty state
-                      if (beasiswaTampil.isEmpty)
+                      // Daftar beasiswa, loading, galat, atau empty state
+                      if (_memuat)
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(20),
+                            boxShadow: [
+                              BoxShadow(
+                                color:
+                                    Colors.black.withValues(alpha: 0.06),
+                                blurRadius: 16,
+                                offset: const Offset(0, 6),
+                              ),
+                            ],
+                          ),
+                          child: const Center(
+                            child: CircularProgressIndicator(),
+                          ),
+                        )
+                      else if (_galat != null)
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(20),
+                            boxShadow: [
+                              BoxShadow(
+                                color:
+                                    Colors.black.withValues(alpha: 0.06),
+                                blurRadius: 16,
+                                offset: const Offset(0, 6),
+                              ),
+                            ],
+                          ),
+                          child: Text(
+                            _galat ?? 'Gagal memuat data beasiswa.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Colors.grey.shade600,
+                            ),
+                          ),
+                        )
+                      else if (beasiswaTampil.isEmpty)
                         Container(
                           width: double.infinity,
                           padding: const EdgeInsets.all(20),

@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'screens/login_screen.dart';
 
 void main() {
+  // Database SQLite diakses lewat plugin (sqflite), jadi binding harus
+  // siap sebelum aplikasi jalan.
+  WidgetsFlutterBinding.ensureInitialized();
   runApp(const NextStepApp());
 }
 

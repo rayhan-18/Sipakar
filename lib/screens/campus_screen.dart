@@ -1,24 +1,9 @@
 import 'package:flutter/material.dart';
+import '../models/kampus_model.dart';
+import '../services/kampus_service.dart';
+import '../utils/badge.dart';
 import '../widgets/centered_content.dart';
 import '../widgets/footer_icon_decoration.dart';
-
-class _Kampus {
-  final String nama;
-  final String kota;
-  final String akreditasi;
-  final String ukt;
-  final String inisial;
-  final Color warnaLogo;
-
-  const _Kampus({
-    required this.nama,
-    required this.kota,
-    required this.akreditasi,
-    required this.ukt,
-    required this.inisial,
-    required this.warnaLogo,
-  });
-}
 
 class CampusScreen extends StatefulWidget {
   const CampusScreen({super.key});
@@ -32,77 +17,55 @@ class _CampusScreenState extends State<CampusScreen> {
   final Color backgroundColor = const Color(0xFFF5F6FF);
   final Color darkNavy = const Color(0xFF1B2A52);
 
-  // Pilihan kampus hanya Pulau Jawa.
-  static const List<_Kampus> _daftarKampus = [
-    _Kampus(
-      nama: 'Universitas Indonesia',
-      kota: 'Depok',
-      akreditasi: 'Akreditasi A',
-      ukt: 'UKT mulai Rp500.000/semester',
-      inisial: 'UI',
-      warnaLogo: Color(0xFFF2B705),
-    ),
-    _Kampus(
-      nama: 'Universitas Gadjah Mada',
-      kota: 'Yogyakarta',
-      akreditasi: 'Akreditasi A',
-      ukt: 'UKT mulai Rp500.000/semester',
-      inisial: 'UGM',
-      warnaLogo: Color(0xFFA67C37),
-    ),
-    _Kampus(
-      nama: 'Institut Teknologi Bandung',
-      kota: 'Bandung',
-      akreditasi: 'Akreditasi A',
-      ukt: 'UKT mulai Rp500.000/semester',
-      inisial: 'ITB',
-      warnaLogo: Color(0xFF1E5AA8),
-    ),
-    _Kampus(
-      nama: 'Universitas Padjadjaran',
-      kota: 'Bandung',
-      akreditasi: 'Akreditasi A',
-      ukt: 'UKT mulai Rp500.000/semester',
-      inisial: 'UNPAD',
-      warnaLogo: Color(0xFF2E7D32),
-    ),
-    _Kampus(
-      nama: 'Universitas Brawijaya',
-      kota: 'Malang',
-      akreditasi: 'Akreditasi A',
-      ukt: 'UKT mulai Rp500.000/semester',
-      inisial: 'UB',
-      warnaLogo: Color(0xFF1565C0),
-    ),
-    _Kampus(
-      nama: 'Universitas Negeri Jakarta',
-      kota: 'Jakarta',
-      akreditasi: 'Akreditasi A',
-      ukt: 'UKT mulai Rp500.000/semester',
-      inisial: 'UNJ',
-      warnaLogo: Color(0xFF00897B),
-    ),
-  ];
-
-  static const List<String> _filterKota = [
-    'Semua',
-    'Jakarta',
-    'Yogyakarta',
-    'Bandung',
-    'Malang',
-  ];
+  // Data kampus dari SQLite lokal (KampusService backend Ade).
+  // Pilihan kampus hanya Pulau Jawa (33 kampus di DB: Jakarta,
+  // Yogyakarta, Bandung, Malang).
+  List<Kampus> _semuaKampus = [];
+  List<String> _filterKota = const ['Semua'];
+  // Pemetaan prodi per kampus_id (dimuat sekali, bukan per kartu).
+  Map<int, List<String>> _prodiPerKampus = {};
+  bool _memuat = true;
+  String? _galat;
 
   String _query = '';
   String _kotaTerpilih = 'Semua';
 
-  List<_Kampus> get _kampusTampil {
-    return _daftarKampus.where((kampus) {
+  @override
+  void initState() {
+    super.initState();
+    _muatKampus();
+  }
+
+  Future<void> _muatKampus() async {
+    try {
+      final service = KampusService();
+      final kampus = await service.semuaKampus();
+      final kota = await service.daftarKota();
+      final prodi = await service.prodiSemuaKampus();
+      if (!mounted) return;
+      setState(() {
+        _semuaKampus = kampus;
+        _filterKota = ['Semua', ...kota];
+        _prodiPerKampus = prodi;
+        _memuat = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _galat = 'Gagal memuat data kampus: $e';
+        _memuat = false;
+      });
+    }
+  }
+
+  List<Kampus> get _kampusTampil {
+    return _semuaKampus.where((kampus) {
       final cocokKota =
           _kotaTerpilih == 'Semua' || kampus.kota == _kotaTerpilih;
       final kataKunci = _query.trim().toLowerCase();
       final cocokCari = kataKunci.isEmpty ||
-          kampus.nama.toLowerCase().contains(kataKunci) ||
-          kampus.kota.toLowerCase().contains(kataKunci);
+          kampus.namaKampus.toLowerCase().contains(kataKunci) ||
+          (kampus.kota ?? '').toLowerCase().contains(kataKunci);
       return cocokKota && cocokCari;
     }).toList();
   }
@@ -268,13 +231,13 @@ class _CampusScreenState extends State<CampusScreen> {
   }
 
   // Tombol Lihat Detail (outline pill).
-  Widget _tombolDetail(_Kampus kampus) {
+  Widget _tombolDetail(Kampus kampus) {
     return InkWell(
       borderRadius: BorderRadius.circular(20),
       onTap: () {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Detail ${kampus.nama} segera tersedia.'),
+            content: Text('Detail ${kampus.namaKampus} segera tersedia.'),
           ),
         );
       },
@@ -304,9 +267,60 @@ class _CampusScreenState extends State<CampusScreen> {
     );
   }
 
+  // Prodi yang dibuka kampus: maksimal 3 chip + "+N prodi lainnya".
+  // Kalau kampus belum ada data prodinya di DB, tampilkan teks netral.
+  Widget _prodiChips(Kampus kampus) {
+    final prodi = _prodiPerKampus[kampus.id] ?? const [];
+    if (prodi.isEmpty) {
+      return Text(
+        'Data prodi belum tersedia',
+        style: TextStyle(
+          fontSize: 12,
+          fontStyle: FontStyle.italic,
+          color: Colors.grey.shade600,
+        ),
+      );
+    }
+    final tampil = prodi.take(3).toList();
+    final sisa = prodi.length - tampil.length;
+    return Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        ...tampil.map(
+          (nama) => Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color: const Color(0xFFEAF1FF),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(
+              nama,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: primaryColor,
+              ),
+            ),
+          ),
+        ),
+        if (sisa > 0)
+          Text(
+            '+$sisa prodi lainnya',
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: Colors.grey.shade600,
+            ),
+          ),
+      ],
+    );
+  }
+
   // Kartu kampus: logo + nama + centang + kota/akreditasi + UKT + Detail.
   // Badge "Rekomendasi Utama" hanya di kartu pertama saat daftar penuh.
-  Widget _kampusCard(_Kampus kampus, {bool isUtama = false}) {
+  Widget _kampusCard(Kampus kampus, {bool isUtama = false}) {
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -330,9 +344,9 @@ class _CampusScreenState extends State<CampusScreen> {
               // Logo kampus (badge inisial warna khas).
               CircleAvatar(
                 radius: 28,
-                backgroundColor: kampus.warnaLogo,
+                backgroundColor: warnaBadge(kampus.id),
                 child: Text(
-                  kampus.inisial,
+                  inisialDariNama(kampus.namaKampus),
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -356,7 +370,7 @@ class _CampusScreenState extends State<CampusScreen> {
                             children: [
                               Expanded(
                                 child: Text(
-                                  kampus.nama,
+                                  kampus.namaKampus,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
@@ -394,7 +408,7 @@ class _CampusScreenState extends State<CampusScreen> {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          kampus.kota,
+                          kampus.kota ?? '-',
                           style: TextStyle(
                             fontSize: 12,
                             color: Colors.grey.shade600,
@@ -416,7 +430,9 @@ class _CampusScreenState extends State<CampusScreen> {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          kampus.akreditasi,
+                          kampus.akreditasi == null
+                              ? 'Akreditasi belum tersedia'
+                              : 'Akreditasi ${kampus.akreditasi}',
                           style: TextStyle(
                             fontSize: 12,
                             color: Colors.grey.shade600,
@@ -446,7 +462,7 @@ class _CampusScreenState extends State<CampusScreen> {
                           const SizedBox(width: 6),
                           Flexible(
                             child: Text(
-                              kampus.ukt,
+                              kampus.labelBiaya,
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
@@ -457,6 +473,8 @@ class _CampusScreenState extends State<CampusScreen> {
                         ],
                       ),
                     ),
+                    const SizedBox(height: 8),
+                    _prodiChips(kampus),
                   ],
                 ),
               ),
@@ -581,8 +599,53 @@ class _CampusScreenState extends State<CampusScreen> {
 
                       const SizedBox(height: 20),
 
-                      // Daftar kampus atau empty state
-                      if (kampusTampil.isEmpty)
+                      // Daftar kampus, loading, galat, atau empty state
+                      if (_memuat)
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(20),
+                            boxShadow: [
+                              BoxShadow(
+                                color:
+                                    Colors.black.withValues(alpha: 0.06),
+                                blurRadius: 16,
+                                offset: const Offset(0, 6),
+                              ),
+                            ],
+                          ),
+                          child: const Center(
+                            child: CircularProgressIndicator(),
+                          ),
+                        )
+                      else if (_galat != null)
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(20),
+                            boxShadow: [
+                              BoxShadow(
+                                color:
+                                    Colors.black.withValues(alpha: 0.06),
+                                blurRadius: 16,
+                                offset: const Offset(0, 6),
+                              ),
+                            ],
+                          ),
+                          child: Text(
+                            _galat ?? 'Gagal memuat data kampus.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Colors.grey.shade600,
+                            ),
+                          ),
+                        )
+                      else if (kampusTampil.isEmpty)
                         Container(
                           width: double.infinity,
                           padding: const EdgeInsets.all(20),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
+import '../services/riwayat_service.dart';
 import '../widgets/banner_carousel.dart';
 import '../widgets/centered_content.dart';
 import '../widgets/footer_icon_decoration.dart';
@@ -12,14 +13,53 @@ import 'master_data_screen.dart';
 import 'result_screen.dart';
 import 'scholarship_screen.dart';
 
-class DashboardScreen extends StatelessWidget {
+class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
 
+  @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> {
   final Color primaryColor = const Color(0xFF3157C8);
   final Color backgroundColor = const Color(0xFFF5F6FF);
   final Color darkNavy = const Color(0xFF1B2A52);
   final Color subtitleGrey = const Color(0xFF5A6478);
   final Color badgeColor = const Color(0xFFEAF1FF);
+
+  // Jumlah riwayat penilaian milik user yang login (dari SQLite).
+  int _jumlahRiwayat = 0;
+  bool _memuatRiwayat = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _muatJumlahRiwayat();
+  }
+
+  Future<void> _muatJumlahRiwayat() async {
+    final usersId = AuthService.currentUserId;
+    if (usersId == null) {
+      if (!mounted) return;
+      setState(() {
+        _memuatRiwayat = false;
+      });
+      return;
+    }
+    try {
+      final jumlah = await RiwayatService().jumlahRiwayat(usersId);
+      if (!mounted) return;
+      setState(() {
+        _jumlahRiwayat = jumlah;
+        _memuatRiwayat = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _memuatRiwayat = false;
+      });
+    }
+  }
 
   void _bukaHalaman(BuildContext context, Widget halaman) {
     Navigator.push(context, slideRoute(halaman));
@@ -148,7 +188,7 @@ class DashboardScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    String nama = AuthService.registeredName ?? 'Siswa';
+    String nama = AuthService.currentUserName ?? 'Siswa';
 
     return Scaffold(
       backgroundColor: backgroundColor,
@@ -289,6 +329,7 @@ class DashboardScreen extends StatelessWidget {
                               child: InkWell(
                                 borderRadius: BorderRadius.circular(16),
                                 onTap: () {
+                                  AuthService.logout();
                                   Navigator.pushReplacement(
                                     context,
                                     slideRoute(const LoginScreen()),
@@ -536,7 +577,11 @@ class DashboardScreen extends StatelessWidget {
                               const SizedBox(height: 16),
 
                               Text(
-                                'Belum Ada Riwayat Analisis',
+                                _memuatRiwayat
+                                    ? 'Memuat riwayat...'
+                                    : _jumlahRiwayat == 0
+                                        ? 'Belum Ada Riwayat Analisis'
+                                        : 'Kamu sudah melakukan $_jumlahRiwayat analisis',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
@@ -548,8 +593,10 @@ class DashboardScreen extends StatelessWidget {
                               const SizedBox(height: 8),
 
                               Text(
-                                'Hasil analisis yang kamu lakukan nantinya '
-                                'akan ditampilkan di sini.',
+                                _jumlahRiwayat == 0
+                                    ? 'Hasil analisis yang kamu lakukan nantinya '
+                                        'akan ditampilkan di sini.'
+                                    : 'Ketuk untuk melihat semua hasil penilaianmu.',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   fontSize: 14,

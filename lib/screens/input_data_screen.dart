@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../models/student_input.dart';
+import '../services/auth_service.dart';
+import '../services/kampus_service.dart';
+import '../services/penilaian_service.dart';
 import '../widgets/centered_content.dart';
 import '../widgets/page_transition.dart';
 import 'dashboard_screen.dart';
@@ -57,6 +60,27 @@ class _InputDataScreenState extends State<InputDataScreen> {
   final List<int?> jawabanMinat = List<int?>.filled(15, null);
   String pilihanJadwal = 'reguler';
   bool bersediaKsk = false;
+  bool memproses = false;
+
+  // Daftar prodi dari DB untuk dropdown Jurusan Diminati, supaya user
+  // hanya memilih prodi yang memang ada datanya (dan cocok dengan
+  // pencocokan FC05). Kalau gagal dimuat, _daftarProdi kosong dan
+  // field kembali jadi teks bebas (jurusanController).
+  List<String> _daftarProdi = [];
+  String? _jurusanTerpilih;
+
+  @override
+  void initState() {
+    super.initState();
+    KampusService().daftarProgramStudi().then((prodi) {
+      if (!mounted) return;
+      setState(() {
+        _daftarProdi = prodi;
+      });
+    }).catchError((_) {
+      // Biarkan _daftarProdi kosong: field jadi teks bebas.
+    });
+  }
 
   final Color primaryColor = const Color(0xFF3157C8);
   final Color backgroundColor = const Color(0xFFF5F6FF);
@@ -99,14 +123,22 @@ class _InputDataScreenState extends State<InputDataScreen> {
     return 'Rata-rata skor minat: $teks ($_jumlahTerjawab/15 terjawab)';
   }
 
-  void _lihatHasil() {
+  // Validasi form lalu simpan penilaian lewat PenilaianService backend
+  // (satu transaksi: input_penilaian + jawaban_minat + hasil_fuzzy +
+  // rekomendasi), kemudian buka layar Hasil dengan HasilPenilaian yang
+  // dikembalikan. Jarak kampus maksimum sudah dihapus dari form, jadi
+  // dikirim null (FC05 menilai jarak sebagai 'perlu verifikasi').
+  Future<void> _lihatHasil() async {
+    if (memproses) return;
     final nama = namaController.text.trim();
     final kelas = kelasController.text.trim();
     final sekolah = sekolahController.text.trim();
     final nilaiRaport = _parseSkor(nilaiController.text);
     final pendapatanGabungan = _parseRupiah(pendapatanController.text);
     final tanggungan = int.tryParse(tanggunganController.text.trim());
-    final jurusan = jurusanController.text.trim();
+    // Jurusan dari dropdown kalau ada; kalau daftar prodi gagal dimuat,
+    // pakai teks bebas jurusanController.
+    final jurusan = _jurusanTerpilih ?? jurusanController.text.trim();
     final domisili = domisiliController.text.trim();
     final biaya = _parseRupiah(biayaController.text);
 
@@ -175,10 +207,49 @@ class _InputDataScreenState extends State<InputDataScreen> {
       bersediaKsk: bersediaKsk,
     );
 
-    Navigator.push(
-      context,
-      slideRoute(ResultScreen(input: input)),
-    );
+    final usersId = AuthService.currentUserId;
+    if (usersId == null) {
+      _showError('Sesi login habis, silakan login ulang.');
+      return;
+    }
+
+    // jawaban: pertanyaan_id 1-15 -> skor Likert 1-5.
+    final jawaban = <int, int>{
+      for (var i = 0; i < 15; i++) i + 1: jawabanMinat[i]!,
+    };
+
+    setState(() {
+      memproses = true;
+    });
+    try {
+      final hasil = await PenilaianService().prosesPenilaian(
+        usersId: usersId,
+        jawaban: jawaban,
+        nilaiRaport: nilaiRaport,
+        pendapatanAsli: pendapatanGabungan.round(),
+        jumlahTanggungan: tanggungan,
+        jurusanDiminati: jurusan,
+        domisili: domisili,
+        jarakMaksKm: null,
+        kemampuanBiaya: biaya.round(),
+        pilihanJadwal: pilihanJadwal,
+        bersediaKsk: bersediaKsk,
+      );
+      if (!mounted) return;
+      Navigator.push(
+        context,
+        slideRoute(ResultScreen(input: input, hasil: hasil)),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      _showError('Gagal menyimpan hasil analisis: $e');
+    } finally {
+      if (mounted) {
+        setState(() {
+          memproses = false;
+        });
+      }
+    }
   }
 
   @override
@@ -407,6 +478,66 @@ class _InputDataScreenState extends State<InputDataScreen> {
     );
   }
 
+  // Dropdown Jurusan Diminati: sumbernya tabel program_studi di DB.
+  // Gaya kotaknya disamakan dengan _input (abu-abu muda, radius 12).
+  // Kalau daftar prodi belum/gagal dimuat, kembali jadi teks bebas
+  // (jurusanController) supaya form tetap bisa dipakai.
+  Widget _dropdownJurusan() {
+    if (_daftarProdi.isEmpty) {
+      return _fieldColumn(
+        icon: Icons.school_outlined,
+        label: 'Jurusan Diminati',
+        controller: jurusanController,
+        hint: 'Sistem Informasi',
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _fieldLabel(Icons.school_outlined, 'Jurusan Diminati'),
+        const SizedBox(height: 8),
+        DropdownButtonFormField<String>(
+          value: _jurusanTerpilih,
+          isExpanded: true,
+          decoration: InputDecoration(
+            hintText: 'Pilih jurusan',
+            filled: true,
+            fillColor: fieldColor,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 13,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide.none,
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(color: primaryColor, width: 1.5),
+            ),
+          ),
+          items: _daftarProdi
+              .map(
+                (prodi) => DropdownMenuItem<String>(
+                  value: prodi,
+                  child: Text(
+                    prodi,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 14),
+                  ),
+                ),
+              )
+              .toList(),
+          onChanged: (value) {
+            setState(() {
+              _jurusanTerpilih = value;
+            });
+          },
+        ),
+      ],
+    );
+  }
+
   // Baris data (Kartu A): ikon + label + ":" + kotak input.
   Widget _dataRow({
     required IconData icon,
@@ -624,21 +755,35 @@ class _InputDataScreenState extends State<InputDataScreen> {
           color: Colors.transparent,
           child: InkWell(
             borderRadius: BorderRadius.circular(16),
-            onTap: _lihatHasil,
-            child: const Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  'LIHAT HASIL ANALISIS',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
-                SizedBox(width: 8),
-                Icon(Icons.arrow_forward, color: Colors.white, size: 20),
-              ],
+            onTap: memproses ? null : _lihatHasil,
+            child: SizedBox(
+              height: 56,
+              child: memproses
+                  ? const Center(
+                      child: SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 3,
+                        ),
+                      ),
+                    )
+                  : const Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          'LIHAT HASIL ANALISIS',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                        SizedBox(width: 8),
+                        Icon(Icons.arrow_forward, color: Colors.white, size: 20),
+                      ],
+                    ),
             ),
           ),
         ),
@@ -828,12 +973,7 @@ class _InputDataScreenState extends State<InputDataScreen> {
                         Row(
                           children: [
                             Expanded(
-                              child: _fieldColumn(
-                                icon: Icons.school_outlined,
-                                label: 'Jurusan Diminati',
-                                controller: jurusanController,
-                                hint: 'Sistem Informasi',
-                              ),
+                              child: _dropdownJurusan(),
                             ),
                             const SizedBox(width: 12),
                             Expanded(

@@ -1,152 +1,67 @@
 import 'package:flutter/material.dart';
+import '../database/database_helper.dart';
+import '../models/beasiswa_model.dart';
+import '../models/kampus_model.dart';
+import '../services/beasiswa_service.dart';
+import '../services/kampus_service.dart';
+import '../utils/badge.dart';
 import '../widgets/centered_content.dart';
 
-class _Kampus {
-  final String nama;
-  final String kota;
-  final String akreditasi;
-  final String ukt;
-  final String inisial;
-  final Color warnaLogo;
-
-  const _Kampus({
-    required this.nama,
-    required this.kota,
-    required this.akreditasi,
-    required this.ukt,
-    required this.inisial,
-    required this.warnaLogo,
-  });
-}
-
-class _Prodi {
-  final String nama;
-  final String jenjang;
-
-  const _Prodi({required this.nama, required this.jenjang});
-}
-
-class _Beasiswa {
-  final String nama;
-  final String penyedia;
-  final String jenjang;
-  final String inisial;
-  final Color warnaLogo;
-
-  const _Beasiswa({
-    required this.nama,
-    required this.penyedia,
-    required this.jenjang,
-    required this.inisial,
-    required this.warnaLogo,
-  });
-}
-
-class MasterDataScreen extends StatelessWidget {
+class MasterDataScreen extends StatefulWidget {
   const MasterDataScreen({super.key});
 
+  @override
+  State<MasterDataScreen> createState() => _MasterDataScreenState();
+}
+
+class _MasterDataScreenState extends State<MasterDataScreen> {
   final Color primaryColor = const Color(0xFF3157C8);
   final Color backgroundColor = const Color(0xFFF5F6FF);
 
-  static const List<_Kampus> _daftarKampus = [
-    _Kampus(
-      nama: 'Universitas Indonesia',
-      kota: 'Depok',
-      akreditasi: 'Akreditasi A',
-      ukt: 'UKT mulai Rp500.000/semester',
-      inisial: 'UI',
-      warnaLogo: Color(0xFFF2B705),
-    ),
-    _Kampus(
-      nama: 'Universitas Gadjah Mada',
-      kota: 'Yogyakarta',
-      akreditasi: 'Akreditasi A',
-      ukt: 'UKT mulai Rp500.000/semester',
-      inisial: 'UGM',
-      warnaLogo: Color(0xFFA67C37),
-    ),
-    _Kampus(
-      nama: 'Institut Teknologi Bandung',
-      kota: 'Bandung',
-      akreditasi: 'Akreditasi A',
-      ukt: 'UKT mulai Rp500.000/semester',
-      inisial: 'ITB',
-      warnaLogo: Color(0xFF1E5AA8),
-    ),
-    _Kampus(
-      nama: 'Universitas Padjadjaran',
-      kota: 'Bandung',
-      akreditasi: 'Akreditasi A',
-      ukt: 'UKT mulai Rp500.000/semester',
-      inisial: 'UNPAD',
-      warnaLogo: Color(0xFF2E7D32),
-    ),
-    _Kampus(
-      nama: 'Universitas Brawijaya',
-      kota: 'Malang',
-      akreditasi: 'Akreditasi A',
-      ukt: 'UKT mulai Rp500.000/semester',
-      inisial: 'UB',
-      warnaLogo: Color(0xFF1565C0),
-    ),
-    _Kampus(
-      nama: 'Universitas Negeri Jakarta',
-      kota: 'Jakarta',
-      akreditasi: 'Akreditasi A',
-      ukt: 'UKT mulai Rp500.000/semester',
-      inisial: 'UNJ',
-      warnaLogo: Color(0xFF00897B),
-    ),
-  ];
+  // Data master dari SQLite lokal (backend Ade).
+  // Catatan: DB hanya punya 2 program studi (Teknik Informatika dan
+  // Sistem Informasi) — 6 prodi statis lama dihapus karena tidak ada
+  // di DB. Beasiswa juga tidak punya kolom jenjang, jadi badge di tab
+  // Beasiswa menampilkan jenis (Pemerintah/Swasta).
+  List<Kampus> _daftarKampus = [];
+  List<Map<String, dynamic>> _daftarProdi = [];
+  List<Beasiswa> _daftarBeasiswa = [];
+  bool _memuat = true;
+  String? _galat;
 
-  static const List<_Prodi> _daftarProdi = [
-    _Prodi(nama: 'Sistem Informasi', jenjang: 'S1'),
-    _Prodi(nama: 'Teknik Informatika', jenjang: 'S1'),
-    _Prodi(nama: 'Manajemen', jenjang: 'S1'),
-    _Prodi(nama: 'Akuntansi', jenjang: 'S1'),
-    _Prodi(nama: 'Teknik Elektro', jenjang: 'S1'),
-    _Prodi(nama: 'Ilmu Komunikasi', jenjang: 'S1'),
-    _Prodi(nama: 'Teknik Sipil', jenjang: 'S1'),
-    _Prodi(nama: 'Kedokteran', jenjang: 'S1'),
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _muatDataMaster();
+  }
 
-  static const List<_Beasiswa> _daftarBeasiswa = [
-    _Beasiswa(
-      nama: 'KIP Kuliah',
-      penyedia: 'Pemerintah',
-      jenjang: 'S1',
-      inisial: 'KIP',
-      warnaLogo: Color(0xFF3157C8),
-    ),
-    _Beasiswa(
-      nama: 'Beasiswa Unggulan Kemendikbud',
-      penyedia: 'Kemendikbud',
-      jenjang: 'S1',
-      inisial: 'BU',
-      warnaLogo: Color(0xFF1E5AA8),
-    ),
-    _Beasiswa(
-      nama: 'Beasiswa LPDP',
-      penyedia: 'LPDP',
-      jenjang: 'S2/S3',
-      inisial: 'LPDP',
-      warnaLogo: Color(0xFFF59E0B),
-    ),
-    _Beasiswa(
-      nama: 'Beasiswa Bank Indonesia',
-      penyedia: 'Bank Indonesia',
-      jenjang: 'S1',
-      inisial: 'BI',
-      warnaLogo: Color(0xFF1565C0),
-    ),
-    _Beasiswa(
-      nama: 'Beasiswa Djarum',
-      penyedia: 'Djarum Foundation',
-      jenjang: 'S1',
-      inisial: 'DJ',
-      warnaLogo: Color(0xFFC62828),
-    ),
-  ];
+  Future<void> _muatDataMaster() async {
+    try {
+      final hasil = await Future.wait([
+        KampusService().semuaKampus(),
+        DatabaseHelper.instance.daftarProgramStudi(),
+        BeasiswaService().semuaBeasiswa(),
+      ]);
+      if (!mounted) return;
+      setState(() {
+        _daftarKampus = hasil[0] as List<Kampus>;
+        _daftarProdi = hasil[1] as List<Map<String, dynamic>>;
+        _daftarBeasiswa = hasil[2] as List<Beasiswa>;
+        _memuat = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _galat = 'Gagal memuat data master: $e';
+        _memuat = false;
+      });
+    }
+  }
+
+  String _labelJenisBeasiswa(Beasiswa beasiswa) {
+    final jenis = (beasiswa.jenis ?? '').toLowerCase();
+    return jenis.startsWith('pemerintah') ? 'Pemerintah' : 'Swasta';
+  }
 
   void _tampilkanSegeraTersedia(BuildContext context, String fitur) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -238,6 +153,9 @@ class MasterDataScreen extends StatelessWidget {
   }
 
   Widget _tabKampus(BuildContext context) {
+    if (_daftarKampus.isEmpty) {
+      return const Center(child: Text('Belum ada data kampus.'));
+    }
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
@@ -249,26 +167,33 @@ class MasterDataScreen extends StatelessWidget {
               isi: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _badgeInisial(kampus.inisial, kampus.warnaLogo),
+                  _badgeInisial(
+                    inisialDariNama(kampus.namaKampus),
+                    warnaBadge(kampus.id),
+                  ),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          kampus.nama,
+                          kampus.namaKampus,
                           style: const TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         const SizedBox(height: 4),
-                        _teksSekunder(kampus.kota),
+                        _teksSekunder(kampus.kota ?? '-'),
                         const SizedBox(height: 4),
-                        _teksSekunder(kampus.akreditasi),
+                        _teksSekunder(
+                          kampus.akreditasi == null
+                              ? 'Akreditasi belum tersedia'
+                              : 'Akreditasi ${kampus.akreditasi}',
+                        ),
                         const SizedBox(height: 4),
                         Text(
-                          kampus.ukt,
+                          kampus.labelBiaya,
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -288,6 +213,9 @@ class MasterDataScreen extends StatelessWidget {
   }
 
   Widget _tabProdi(BuildContext context) {
+    if (_daftarProdi.isEmpty) {
+      return const Center(child: Text('Belum ada data program studi.'));
+    }
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
@@ -300,7 +228,7 @@ class MasterDataScreen extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      prodi.nama,
+                      prodi['nama_prodi'] as String,
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
@@ -308,7 +236,7 @@ class MasterDataScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  _badgeJenjang(prodi.jenjang),
+                  _badgeJenjang((prodi['jenjang'] as String?) ?? '-'),
                 ],
               ),
             ),
@@ -319,6 +247,9 @@ class MasterDataScreen extends StatelessWidget {
   }
 
   Widget _tabBeasiswa(BuildContext context) {
+    if (_daftarBeasiswa.isEmpty) {
+      return const Center(child: Text('Belum ada data beasiswa.'));
+    }
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
@@ -330,7 +261,10 @@ class MasterDataScreen extends StatelessWidget {
               isi: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _badgeInisial(beasiswa.inisial, beasiswa.warnaLogo),
+                  _badgeInisial(
+                    inisialDariNama(beasiswa.namaBeasiswa),
+                    warnaBadge(beasiswa.id),
+                  ),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
@@ -340,7 +274,7 @@ class MasterDataScreen extends StatelessWidget {
                           children: [
                             Expanded(
                               child: Text(
-                                beasiswa.nama,
+                                beasiswa.namaBeasiswa,
                                 style: const TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.bold,
@@ -348,11 +282,17 @@ class MasterDataScreen extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(width: 8),
-                            _badgeJenjang(beasiswa.jenjang),
+                            _badgeJenjang(
+                              _labelJenisBeasiswa(beasiswa),
+                            ),
                           ],
                         ),
                         const SizedBox(height: 4),
-                        _teksSekunder(beasiswa.penyedia),
+                        _teksSekunder(
+                          (beasiswa.penyelenggara ?? '').trim().isEmpty
+                              ? 'Penyelenggara belum tersedia'
+                              : beasiswa.penyelenggara ?? '',
+                        ),
                       ],
                     ),
                   ),
@@ -388,13 +328,25 @@ class MasterDataScreen extends StatelessWidget {
         ),
         body: SafeArea(
           child: CenteredContent(
-            child: TabBarView(
-              children: [
-                _tabKampus(context),
-                _tabProdi(context),
-                _tabBeasiswa(context),
-              ],
-            ),
+            child: _memuat
+                ? const Center(child: CircularProgressIndicator())
+                : _galat != null
+                    ? Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(20),
+                          child: Text(
+                            _galat ?? 'Gagal memuat data master.',
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      )
+                    : TabBarView(
+                        children: [
+                          _tabKampus(context),
+                          _tabProdi(context),
+                          _tabBeasiswa(context),
+                        ],
+                      ),
           ),
         ),
         floatingActionButton: FloatingActionButton(

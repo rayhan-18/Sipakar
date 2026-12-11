@@ -1,58 +1,71 @@
 import 'package:flutter/material.dart';
+import '../services/auth_service.dart';
+import '../services/riwayat_service.dart';
 import '../widgets/centered_content.dart';
 
-class _Riwayat {
-  final String tanggal;
-  final String nama;
-  final double persenKuliah;
-  final double persenBekerja;
-  final double persenKsk;
-  final String rekomendasi;
-
-  const _Riwayat({
-    required this.tanggal,
-    required this.nama,
-    required this.persenKuliah,
-    required this.persenBekerja,
-    required this.persenKsk,
-    required this.rekomendasi,
-  });
-
-  double get persenUtama {
-    if (rekomendasi == 'Kuliah Sambil Kerja') return persenKsk;
-    if (rekomendasi == 'Bekerja') return persenBekerja;
-    return persenKuliah;
-  }
-
-  static String formatPersen(double nilai) =>
-      '${nilai.toStringAsFixed(2).replaceAll('.', ',')}%';
-}
-
-class HistoryScreen extends StatelessWidget {
+class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
 
+  @override
+  State<HistoryScreen> createState() => _HistoryScreenState();
+}
+
+class _HistoryScreenState extends State<HistoryScreen> {
   final Color primaryColor = const Color(0xFF3157C8);
   final Color backgroundColor = const Color(0xFFF5F6FF);
   final Color darkNavy = const Color(0xFF1B2A52);
 
-  static const List<_Riwayat> _daftarRiwayat = [
-    _Riwayat(
-      tanggal: '10 Desember 2026',
-      nama: 'Andi Pratama',
-      persenKuliah: 36.41,
-      persenBekerja: 18.27,
-      persenKsk: 45.32,
-      rekomendasi: 'Kuliah Sambil Kerja',
-    ),
-    _Riwayat(
-      tanggal: '2 Desember 2026',
-      nama: 'Budi Santoso',
-      persenKuliah: 52.40,
-      persenBekerja: 21.15,
-      persenKsk: 26.45,
-      rekomendasi: 'Kuliah',
-    ),
-  ];
+  // Riwayat asli dari SQLite lokal (RiwayatService backend Ade).
+  // Nama yang tampil adalah nama akun (users.nama): nama, kelas, dan
+  // sekolah dari form Input tidak disimpan ke tabel input_penilaian.
+  List<RiwayatPenilaian> _daftarRiwayat = [];
+  bool _memuat = true;
+  String? _galat;
+
+  @override
+  void initState() {
+    super.initState();
+    _muatRiwayat();
+  }
+
+  Future<void> _muatRiwayat() async {
+    final usersId = AuthService.currentUserId;
+    if (usersId == null) {
+      if (!mounted) return;
+      setState(() {
+        _memuat = false;
+      });
+      return;
+    }
+    try {
+      final riwayat = await RiwayatService().riwayat(usersId);
+      if (!mounted) return;
+      setState(() {
+        _daftarRiwayat = riwayat;
+        _memuat = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _galat = 'Gagal memuat riwayat: $e';
+        _memuat = false;
+      });
+    }
+  }
+
+  // Label singkat status rekomendasi untuk pill di kartu riwayat.
+  String _labelStatus(String status) {
+    switch (status) {
+      case 'perlu pendampingan guru BK':
+        return 'Perlu\nPendampingan';
+      case 'seri - dibahas dengan guru BK':
+        return 'Seri';
+      case 'kandidat perlu verifikasi data kampus':
+        return 'Perlu\nVerifikasi';
+      default:
+        return 'Direkomendasikan';
+    }
+  }
 
   // Header gradasi biru, sudut bawah membulat, topi wisuda dekoratif.
   Widget _header(BuildContext context) {
@@ -315,7 +328,7 @@ class HistoryScreen extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  _Riwayat.formatPersen(persen),
+                  RiwayatPenilaian.formatPersen(persen),
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
@@ -331,9 +344,11 @@ class HistoryScreen extends StatelessWidget {
   }
 
   // Kartu riwayat: nama + tanggal + status + hasil utama + 3 statistik.
-  Widget _riwayatCard(_Riwayat riwayat) {
-    final ikonUtama =
-        riwayat.rekomendasi == 'Bekerja' ? Icons.work_outline : Icons.school;
+  Widget _riwayatCard(RiwayatPenilaian riwayat) {
+    final ikonUtama = riwayat.rekomendasiFuzzy.contains('Bekerja') &&
+            !riwayat.rekomendasiFuzzy.startsWith('Kuliah')
+        ? Icons.work_outline
+        : Icons.school;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -426,7 +441,7 @@ class HistoryScreen extends StatelessWidget {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      'Analisis\nSelesai',
+                      _labelStatus(riwayat.status),
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
@@ -478,7 +493,7 @@ class HistoryScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        riwayat.rekomendasi,
+                        riwayat.rekomendasiFuzzy,
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
@@ -487,7 +502,7 @@ class HistoryScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        _Riwayat.formatPersen(riwayat.persenUtama),
+                        RiwayatPenilaian.formatPersen(riwayat.persenUtama),
                         style: TextStyle(
                           fontSize: 28,
                           fontWeight: FontWeight.bold,
@@ -596,8 +611,53 @@ class HistoryScreen extends StatelessWidget {
 
                       const SizedBox(height: 20),
 
-                      // Daftar riwayat atau empty state
-                      if (_daftarRiwayat.isEmpty)
+                      // Daftar riwayat, loading, galat, atau empty state
+                      if (_memuat)
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(20),
+                            boxShadow: [
+                              BoxShadow(
+                                color:
+                                    Colors.black.withValues(alpha: 0.06),
+                                blurRadius: 16,
+                                offset: const Offset(0, 6),
+                              ),
+                            ],
+                          ),
+                          child: const Center(
+                            child: CircularProgressIndicator(),
+                          ),
+                        )
+                      else if (_galat != null)
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(20),
+                            boxShadow: [
+                              BoxShadow(
+                                color:
+                                    Colors.black.withValues(alpha: 0.06),
+                                blurRadius: 16,
+                                offset: const Offset(0, 6),
+                              ),
+                            ],
+                          ),
+                          child: Text(
+                            _galat ?? 'Gagal memuat riwayat.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Colors.grey.shade600,
+                            ),
+                          ),
+                        )
+                      else if (_daftarRiwayat.isEmpty)
                         _emptyState()
                       else
                         ..._daftarRiwayat.map(

@@ -19,6 +19,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   bool obscurePassword = true;
   bool obscureConfirmPassword = true;
+  bool memproses = false;
 
   final Color primaryColor = const Color(0xFF3157C8);
   final Color backgroundColor = const Color(0xFFF5F6FF);
@@ -26,7 +27,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final Color subtitleGrey = const Color(0xFF5A6478);
   final Color badgeColor = const Color(0xFFEAF1FF);
 
-  void register() {
+  // Registrasi akun baru ke database SQLite (AuthService backend Ade).
+  // Catatan: tabel users hanya menyimpan nama, email, dan password
+  // (hash + salt); kelas dan sekolah dari form belum disimpan.
+  Future<void> register() async {
+    if (memproses) return;
     String name = nameController.text.trim();
     String email = emailController.text.trim();
     String password = passwordController.text;
@@ -52,13 +57,26 @@ class _RegisterScreenState extends State<RegisterScreen> {
         const SnackBar(content: Text('Konfirmasi password tidak cocok')),
       );
     } else {
-      AuthService.register(name, email, password);
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Registrasi berhasil! Silakan login.')),
-      );
-
-      Navigator.pop(context);
+      setState(() {
+        memproses = true;
+      });
+      final berhasil = await AuthService.register(name, email, password);
+      if (!mounted) return;
+      setState(() {
+        memproses = false;
+      });
+      if (berhasil) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Registrasi berhasil! Silakan login.')),
+        );
+        Navigator.pop(context);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Email sudah terdaftar, silakan login.'),
+          ),
+        );
+      }
     }
   }
 
